@@ -1,0 +1,13 @@
+zero rent: per-group certified 37/32, total 37/8, exact ex-post equilibrium & IR: True
+   bits: seller 4*2 = 8, buyer ceil(log2(24+1)) = 5, total 13
+   positive-rent k_max(32,13) = 9; welfare gain = 3/2048
+Bayesian: per-group certified 37/32, total 259/32, Bayesian seller optimum & IR: True
+   bits: seller 7*2 = 14, buyer ceil(log2(42+1)) = 6; k_max(64,20) = 15; gain = 57/16384
+   same strategy under ex-post incentives: False (expected False)
+finite_strict.csv: all five rows reproduced
+   q=10: k_max=7, k/(2q)=0.3500
+   q=20: k_max=16, k/(2q)=0.4000
+   q=40: k_max=35, k/(2q)=0.4375
+   q=80: k_max=74, k/(2q)=0.4625
+   q=160: k_max=153, k/(2q)=0.4781
+   q=1000: k_max=991, k/(2q)=0.4955

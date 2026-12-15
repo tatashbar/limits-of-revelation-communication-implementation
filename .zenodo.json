@@ -1,0 +1,26 @@
+{
+  "title": "The Limits of Revelation: Communication, Approximate Incentives, and Full Implementation",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-15",
+  "creators": [
+    {
+      "name": "Atashbar, Tohid",
+      "orcid": "0009-0006-9907-2777"
+    }
+  ],
+  "description": "<p>The revelation principle preserves implementable outcomes, not necessarily the resources used to implement them. We study this distinction in finite bilateral service markets, comparing simultaneous reporting with interactive communication under ex-post incentive constraints, budget balance, and outcome-wise individual rationality on a designated equilibrium. In an indexed binary-cost economy the first best can be fully implemented with q+1 interactive bits but needs 2^q+q simultaneous bits; this is the indexing example of Conitzer and Sandholm (2004), here with individual rationality, budget balance and implementation in every equilibrium. For positive seller rents we derive an exact finite frontier, and an asymptotic simultaneous welfare frontier that is sharp when approximate incentives and independent mixed reporting are allowed. The latter is governed by the capacity of a binary one-sided channel. When performance must be guaranteed across all ex-post equilibria, exact simultaneous implementation in the binary economy has a zero-welfare threshold.</p><p>For general finite costs we characterize threshold codebooks, exhibit benefits from allocation lotteries, and construct a separation between optimal pure- and mixed-reference robust implementations. Equilibrium-support enumeration evaluates the worst equilibrium of a given finite mechanism exactly and robust design is decidable by quantifier elimination, whereas a graph-coloring reduction proves NP-hardness and rules out a fully polynomial approximation scheme unless P=NP. These results delimit a resource-preserving extension of revelation; they do not contradict the classical principle.</p><p>Limits: one seller and one buyer, finitely many types, full support; incentives are ex post and measured before private coins are drawn; individual rationality is imposed on the designated equilibrium only, and the mixed-reference constructions use off-path transfers that violate it; the frontier under approximate incentives is asymptotic and its constructions are probabilistic existence proofs; the robust value is the worst surplus over the ex-post equilibria of a given mechanism, not robustness over type spaces or beliefs; the lottery and challenge examples are single examples; the algebraic design procedure is a decidability result, not a practical algorithm, and is not implemented; the exponential communication gap itself is not new.</p><p>The paper, its LaTeX source, the programs (Python 3.11.0 with NumPy, SciPy, matplotlib, mpmath and SymPy) and their saved outputs are at https://github.com/tatashbar/limits-of-revelation-communication-implementation; the file code/README.md gives the command, the run time and the statement supported by each program.</p><p><strong>How this work was carried out.</strong> The modeling work in this paper was carried out by the author with the use of two AI systems, Astra 6.2 (OpenAI) and Claude Fable 5.2 (Anthropic), under the author's direction and step-by-step guidance. The author is responsible for the content and for any errors. Not yet peer reviewed.</p><p>The views expressed are those of the author and do not necessarily represent the views of the IMF, its Executive Board, or IMF management.</p><p>Licence: paper and saved outputs CC BY 4.0; programs MIT.</p>",
+  "keywords": [
+    "revelation principle",
+    "communication complexity",
+    "ex-post implementation",
+    "approximate incentive compatibility",
+    "full implementation",
+    "channel capacity",
+    "computational complexity"
+  ],
+  "access_right": "open",
+  "language": "eng",
+  "license": "cc-by-4.0",
+  "version": "1.0"
+}

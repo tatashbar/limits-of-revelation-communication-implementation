@@ -1,0 +1,100 @@
+{
+  "frontier_checks": {
+    "grid_points": 810432,
+    "min_scalar_slack": 0.0,
+    "argmin": null,
+    "max_capacity_formula_error": 2.278954802648059e-12,
+    "max_auxiliary_violation": 0.0
+  },
+  "finite_examples": {
+    "pair_probability": "37/64",
+    "zero_rent_expected_certified": "37/8",
+    "zero_rent_surplus_gap_lower": "3/2048",
+    "bic_expected_certified": "259/32",
+    "bic_surplus_gap_lower": "57/16384"
+  },
+  "robust_lottery": {
+    "deterministic_optimum": "19/20",
+    "attaining_codes": [
+      0,
+      7,
+      1
+    ],
+    "attaining_prices": [
+      "3/2",
+      "3/10",
+      "1/2"
+    ],
+    "lottery_guarantee": "1031/1000"
+  },
+  "mixed_reference_separation": {
+    "fixed_split_k254": [
+      254,
+      false,
+      17,
+      254,
+      23,
+      32131,
+      11892,
+      0.4877678877096885,
+      0.5855,
+      0.09773211229031153
+    ],
+    "free_split_k510": [
+      510,
+      true,
+      19,
+      1022,
+      45,
+      129795,
+      46832,
+      0.47948628221426093,
+      0.5855,
+      0.10601371778573905
+    ]
+  },
+  "challenge_example": {
+    "alpha_interval": [
+      0.3333333333333333,
+      0.6666666666666666
+    ]
+  },
+  "hardness_examples": [
+    [
+      "triangle",
+      3,
+      8,
+      17,
+      8,
+      true,
+      0.003676470588235294
+    ],
+    [
+      "K4",
+      4,
+      9,
+      23,
+      9,
+      false,
+      0.0024154589371980675
+    ],
+    [
+      "path",
+      5,
+      10,
+      24,
+      7,
+      true,
+      0.0020833333333333333
+    ],
+    [
+      "cycle5",
+      5,
+      10,
+      25,
+      8,
+      true,
+      0.002
+    ]
+  ]
+}

@@ -1,0 +1,5 @@
+graph,input_vertices,seller_types,services,chromatic_conflict,first_best_8_messages,loss_gap
+triangle,3,8,17,8,True,0.003676470588235294
+K4,4,9,23,9,False,0.0024154589371980675
+path,5,10,24,7,True,0.0020833333333333333
+cycle5,5,10,25,8,True,0.002

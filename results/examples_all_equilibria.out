@@ -1,0 +1,111 @@
+{
+ "deterministic_formula_max": "19/20",
+ "deterministic_formula_argmax_prices": [
+  "41/20",
+  "11/10",
+  "8/5"
+ ],
+ "deterministic_formula_argmax_cover_bits": [
+  0,
+  1,
+  7
+ ],
+ "deterministic_mechanism_worst": "19/20",
+ "deterministic_mechanism_best": "19/20",
+ "lottery_mechanism_worst": "1031/1000",
+ "lottery_mechanism_best": "1031/1000",
+ "lottery_worst_sellers_F_A'_B'_R": [
+  [
+   "1",
+   "0",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "1",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "1",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "0",
+   "1"
+  ],
+  [
+   "0",
+   "0",
+   "0",
+   "1"
+  ]
+ ],
+ "lottery_worst_buyers": [
+  [
+   "1",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "1",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "1"
+  ]
+ ],
+ "first_best": "13/12",
+ "section8_without_challenges_worst": "49/50",
+ "section8_without_challenges_best": "59/50",
+ "section8_with_challenges_worst": "157/150",
+ "section8_with_challenges_best": "167/150",
+ "section8_worst_sellers_reject_full_A_B": [
+  [
+   "0",
+   "1",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "1/3",
+   "2/3"
+  ],
+  [
+   "1",
+   "0",
+   "0",
+   "0"
+  ]
+ ],
+ "section8_best_sellers_reject_full_A_B": [
+  [
+   "0",
+   "1",
+   "0",
+   "0"
+  ],
+  [
+   "0",
+   "0",
+   "2/3",
+   "1/3"
+  ],
+  [
+   "1",
+   "0",
+   "0",
+   "0"
+  ]
+ ]
+}

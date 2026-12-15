@@ -1,0 +1,719 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,booktabs}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={The Limits of Revelation: Communication, Approximate Incentives, and Full Implementation},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\DeclareTextCommandDefault{\textdagger}{\ensuremath{\dagger}}
+\DeclareTextCommandDefault{\textdaggerdbl}{\ensuremath{\ddagger}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\AtBeginEnvironment{tabular}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Hh}{h_2}
+\newcommand{\val}{\mathcal V}
+\newcommand{\one}{\mathbf 1}
+\title{The Limits of Revelation\thanks{In a different model, in which a designer sends private messages to the players of a coordination game and is judged by the smallest equilibrium, the author studies message capacity and the complexity of exact implementation in \emph{Private Message Capacity: Algebraic Criteria and a Hierarchy of Rates}, \emph{When Do Finitely Many Private Messages Suffice?} and \emph{Private Information and the Limits of Coordination}. They are not used here. All papers, with programs: \url{https://github.com/tatashbar/tatashbar/blob/main/REPOSITORIES.md}}\\[6pt] \large Communication, Approximate Incentives, and Full Implementation}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The revelation principle preserves implementable outcomes, not necessarily the resources used to implement them. We study this distinction in finite bilateral service markets, comparing simultaneous reporting with interactive communication under ex-post incentive constraints, budget balance, and outcome-wise individual rationality on a designated equilibrium. In an indexed binary-cost economy the first best can be fully implemented with $q+1$ interactive bits but needs $2^q+q$ simultaneous bits; this is the indexing example of Conitzer and Sandholm, here with individual rationality, budget balance and implementation in every equilibrium. For positive seller rents we derive an exact finite frontier, and an asymptotic simultaneous welfare frontier that is sharp when approximate incentives and independent mixed reporting are allowed. The latter is governed by the capacity of a binary one-sided channel. When performance must be guaranteed across all ex-post equilibria, exact simultaneous implementation in the binary economy has a zero-welfare threshold. For general finite costs we characterize threshold codebooks, exhibit benefits from allocation lotteries, and construct a separation between optimal pure- and mixed-reference robust implementations. Finally, equilibrium-support enumeration evaluates the worst equilibrium of a given finite mechanism exactly and robust design is decidable by quantifier elimination, whereas a graph-coloring reduction proves NP-hardness and rules out a fully polynomial approximation scheme unless P=NP. These results delimit a resource-preserving extension of revelation; they do not contradict the classical principle. The tables, the figure and the values of the finite examples are reproduced by the accompanying programs.
+\end{abstract}
+
+\noindent\textbf{Keywords:} revelation principle; communication complexity; ex-post implementation; approximate incentive compatibility; information theory; computational complexity.
+
+\noindent\textbf{JEL codes:} C72, D82, D83, D86.
+
+\section{Introduction}
+The revelation principle permits a designer to replace an equilibrium of an indirect mechanism with truthful reporting in a direct mechanism. This result underpins the standard approach of optimizing over incentive-compatible allocation and transfer rules. But that transformation is a statement about implementable outcomes, not a guarantee about communication, computation, privacy, or robustness to other equilibria. The relevant economic object might be how much surplus can be obtained with a specified number of bits, not simply whether a target outcome can be implemented.
+
+We ask three questions. First, how much interactive surplus survives under simultaneous communication at the same budget? Second, what is the value of small incentive violations, allocation randomization, and mixed message strategies? Third, how does the answer change when all equilibria rather than one selected equilibrium must perform well, and can the resulting optimization be computed efficiently?
+
+We study a seller with a vector of service costs and a buyer wanting a single privately known service. This isolates strategic communication from computational difficulty in finding an efficient physical allocation. For $m=2^q$ services an interactive mechanism needs only $q+1$ bits to reach the first best; a simultaneous mechanism needs $m+q$. This gap is the indexing example of Conitzer and Sandholm (2004), in which a two-step mechanism uses $n+1$ bits while every single-step mechanism needs $n+2^n$; for communication alone it is also close to the largest possible blow-up, since any $b$-bit sequential protocol can be rewritten as a simultaneous one with at most $2^b-1$ bits (Fadel and Segal, 2009). Our focus is the welfare frontiers between these extremes, under explicit incentive and rent restrictions.
+
+Our contributions are fourfold. (i) With exact incentives and a positive rent floor, the best welfare for each simultaneous bit budget is given in closed form, and two finite examples show that it changes when the rent floor is zero or incentives are Bayesian. (ii) With approximate incentives, mixed reports and allocation lotteries, the asymptotic welfare at the interactive budget is given by an exact formula in the capacity of a binary one-sided channel. The capacity, not the mutual information under the actual prior, enters because the incentive constraints hold at every type vector, so the information bound can be taken under any product prior. (iii) When every equilibrium must perform well, the binary economy has an all-or-nothing threshold; for general finite costs the communication thresholds are given by covers with ternary compatibility patterns; one example shows that allocation lotteries can raise the guarantee, and a family of economies shows that the best guarantee with a pure seller reference can tend to zero while a mixed reference guarantees about one half. (iv) The worst equilibrium of a given finite mechanism can be computed exactly, feasibility of a robust guarantee is decidable by quantifier elimination, deciding robust first best is NP-complete, and robust welfare optimization has no fully polynomial approximation scheme unless P=NP.
+
+We use revelation in a qualified, resource-sensitive sense. Our simultaneous mechanisms can use compressed indirect reports; bounds on this broader class also bound ordinary simultaneous direct reporting under the same encoding restrictions. The conventional revelation principle remains valid. In particular, our separation results depend on which resources and equilibrium requirements are preserved.
+
+\section{Literature review and positioning}
+\paragraph{Revelation and mechanism design.} Myerson (1979) develops the incentive-compatibility approach to bargaining and the revelation principle for Bayesian mechanisms; Nisan (2007) surveys direct-mechanism reductions from the computational side. A direct mediator executes the equilibrium strategies of the indirect mechanism. This need not preserve the amount of information transmitted, the timing of disclosure, or the set of equilibria. Our results restrict such a reduction, not the conventional theorem.
+
+\paragraph{Communication complexity.} Conitzer and Sandholm (2004) show that reasonable limits on communication and computation can invalidate the revelation principle; in the full version of their paper a two-step mechanism uses $n+1$ bits where every single-step mechanism uses $n+2^n$, in dominant strategies and in Bayes-Nash equilibrium. Theorem~\ref{thm:exact} below is the same indexing construction in a bilateral service market, with individual rationality and budget balance and for full implementation. The underlying fact without incentives is the one-way lower bound for the indexing function (Kushilevitz and Nisan, 1997; Kremer, Nisan, and Ron, 1999), and the bound $a\ge m(1-\Hh(\delta))$ in Section~\ref{sec:binary} is the classical bound for random access codes (Ambainis, Nayak, Ta-Shma, and Vazirani, 2002). Nisan and Segal (2006) analyze the communication requirements of efficient allocations, including supporting prices and exponential lower bounds. Fadel and Segal (2009) measure the additional communication needed when the protocol must be ex post or Bayesian incentive compatible; any $b$-bit sequential protocol can be turned into a simultaneous one with at most $2^b-1$ bits, and every simultaneous protocol computing an ex post implementable rule can be incentivized, so an exponential gap is the largest possible. Rubinstein, Saxena, Thomas, Weinberg, and Zhao (2021) and Dobzinski and Ron (2021) show that the exponential overhead of incentives can occur. Segal (2010) shows that multistage mechanisms can reduce the communication of Nash implementation exponentially relative to one-stage mechanisms. Dobzinski, Nisan, and Oren (2019) show that simultaneous communication needs far more bits than interaction to reach approximately efficient allocations in matching markets and combinatorial auctions, and Blumrosen, Nisan, and Segal (2007) determine optimal auctions when each bidder sends a fixed number of bits. Van Zandt (2007) asks when incentive constraints and communication constraints can be studied separately; Mookherjee and Tsumagari (2014) characterize optimal mechanisms with restricted message sets. Our exponential exact gap is therefore an instance of an established phenomenon. Our target is the partial-surplus frontier, with a quantitative link between rent floors, additive ex-post regret, and mixed coding.
+
+\paragraph{Trade and approximation.} The classical impossibility of individually rational efficient bilateral trade (Myerson and Satterthwaite, 1983) is not the source of our gap. Here the buyer's desired service has known gross value and is privately indexed; conditional on its identity, the seller faces a posted price. The interactive first best is feasible. Hagerty and Rogerson (1987) show that in bilateral trade the dominant-strategy, ex post individually rational, budget-balanced mechanisms are essentially posted-price mechanisms; our mechanisms also trade at preset prices once the service is named. Balseiro, Besbes, and Castro (2024) study revenue-maximizing mechanisms under approximate incentive compatibility. We measure regret separately at each opponent type and maximize surplus under a communication budget. The minimum seller rent supplies the scale for measuring approximation.
+
+\paragraph{Coding and information theory.} The mutual information and capacity of the binary one-sided (Z-) channel are standard (Golomb, 1980; Cover and Thomas, 2006). Cooper, Ellis, and Kahng (2002) study asymmetric binary covering codes with constant radius; our codebooks have radius proportional to the weight, and their size exponent is the usual random-covering exponent. We combine one-sided covering with conditional inclusion guarantees that bound low-cost sellers' expected regret at every type. The capacity is not new; its role as the sharp welfare constraint comes from the requirement that incentive constraints hold at every type vector.
+
+\paragraph{Full and robust implementation.} Bergemann and Morris (2008) characterize full implementation in ex post equilibrium by ex post monotonicity, and Bergemann and Morris (2011) characterize robust implementation, in every equilibrium on every type space, by robust monotonicity. Oll\'ar and Penta (2017) obtain full implementation through transfers under restrictions on beliefs; Mezzetti and Renou (2012) study implementation in mixed Nash equilibrium. Segal (2010) bounds the message spaces needed for Nash implementation, and Iakovlev (2026) evaluates a mechanism by its worst non-trivial equilibrium in a cheap-talk setting, where full commitment yields no more than the no-communication payoff. Our guarantee is worst surplus over pointwise ex-post equilibria of a given mechanism possessing an individually rational reference. It is not robustness across arbitrary type spaces or all higher-order beliefs. Off-path outcomes can change equilibrium constraints, while reference-path IR is preserved. The lottery and mixed-reference examples explain why reducing to deterministic codebooks can fail.
+
+\paragraph{Computability.} Finite equilibrium constraints can be represented by polynomial inequalities, and the first-order theory of the reals is decidable by quantifier elimination (Tarski, 1951; Renegar, 1992; Basu, Pollack, and Roy, 2006). Conitzer and Sandholm (2002) show that automated mechanism design without payments is NP-complete for deterministic mechanisms and becomes a linear program once randomization is allowed; in our setting hardness remains with lotteries, because it comes from the message budget and the requirement that all equilibria perform well. Deciding 3-colorability is NP-complete (Garey, Johnson, and Stockmeyer, 1976). Covering ternary patterns by few binary words is the problem of assigning don't-care entries, whose compatibility structure goes back to Paull and Unger (1959) and whose NP-completeness for finite-state machines is due to Pfleeger (1973). Our reduction connects ternary cost signs to coloring and to a quantitative loss when a compatible cover is too small.
+
+\section{Environment and performance criteria}\label{sec:env}
+A seller type is a vector $\theta=(c_{\theta 1},\ldots,c_{\theta m})$ of strictly positive service costs. Buyer type $j\in[m]$ values service $j$ at $v_j>0$ and all other services at zero. An outcome is either no trade, written $\emptyset$, or one service $k\in[m]$, together with a payment $t\in\mathbb R$ from the buyer to the seller; negative payments are allowed. Utilities are
+\[
+ u_\theta(k,t)=t-c_{\theta k},\quad w_j(k,t)=v_j\one_{\{k=j\}}-t,\quad
+ u_\theta(\emptyset,t)=t,\quad w_j(\emptyset,t)=-t .
+\]
+Transfers balance by construction, and social surplus, $v_j\one_{\{k=j\}}-c_{\theta k}$ at trade and zero at no trade, excludes transfers. Types are finite, and every pair $(\theta,j)$ has positive probability unless stated otherwise.
+
+\paragraph{Simultaneous mechanisms.} A simultaneous mechanism with $K$ bits has a seller message set $S$ and a buyer message set $B$ with $|S|\le 2^a$ and $|B|\le 2^b$ for nonnegative integers $a,b$ with $a+b\le K$. The designer chooses the split $(a,b)$ unless a split is fixed. Each message pair specifies a lottery over outcomes; the payment may depend on the realized allocation. Reporting strategies $\sigma_\theta\in\Delta(S)$ and $\beta_j\in\Delta(B)$ use private coins that are independent of each other given the types. If a public seed is permitted, it is drawn before reporting; the mechanism and all constraints below are imposed conditional on each value of the seed, and every bound below then holds seed by seed. There are no other channels.
+
+\paragraph{Interactive protocols.} An interactive protocol is a finite binary tree. At each internal node one agent, determined by the node, sends one bit, which may depend on the agent's type, on the bits sent so far and on its private coins. Each leaf specifies an outcome lottery. The protocol uses $d$ worst-case bits if every leaf has depth at most $d$. Its equilibria are the ex-post equilibria, in the sense below, of its normal form, in which a strategy is a complete contingent plan of bits.
+
+\begin{definition}[Reference equilibrium]
+A reference is a profile of reporting strategies $(\sigma_\theta)_\theta$, $(\beta_j)_j$. For $\varepsilon\ge0$ it is an $\varepsilon$-ex-post equilibrium if for every pair $(\theta,j)$ the expected utility of seller type $\theta$ from $\sigma_\theta$ against $\beta_j$ is within $\varepsilon$ of the best expected utility attainable against $\beta_j$, and the expected utility of buyer type $j$ from $\beta_j$ against $\sigma_\theta$ is within $\varepsilon$ of the best attainable against $\sigma_\theta$. Expectations are over private coins and allocation lotteries and are taken before these are drawn, separately for each opponent type. Expected utility is linear in the reporting distribution, so deviations to single messages suffice. Exact means $\varepsilon=0$; then every message in the support of $\sigma_\theta$ is a best reply to every $\beta_j$, and every message in the support of $\beta_j$ is a best reply to every $\sigma_\theta$.
+
+The reference is outcome-wise individually rational (IR) if for every pair $(\theta,j)$ and every message pair $(s,z)$ with $\sigma_\theta(s)\beta_j(z)>0$, every outcome realized with positive probability at $(s,z)$ gives seller type $\theta$ and buyer type $j$ nonnegative utility. A rent floor $\eta>0$ requires in addition that every such realized trade of a service $k$ gives the seller profit $t-c_{\theta k}\ge\eta$. The floor constrains the profit of each realized trade, not expected profit, so an allocation lottery can leave the seller an expected rent below $\eta$.
+\end{definition}
+
+By definition, IR applies at every message pair $(s,z)$ with $s$ in the support of $\sigma_\theta$ and $z$ in the support of $\beta_j$, for the pair $(\theta,j)$. It has three consequences used throughout. At such a pair, buyer type $j$ can receive only service $j$, since another service $k$ would require $-t\ge0$ and $t-c_{\theta k}\ge0$ with $c_{\theta k}>0$. A trade of $j$ requires $c_{\theta j}\le t\le v_j$ for every seller type $\theta$ that sends $s$. A no-trade outcome carries a zero transfer. Unused message pairs carry no IR requirement.
+
+The selected-equilibrium value $\val$ is the supremum, over mechanisms within the bit budget and references with the stated tolerance, IR and rent floor, of expected reference surplus. The robust value $W$ is the supremum, over mechanisms within the budget that possess an exact IR reference, of the minimum expected surplus over all exact ex-post equilibria of the mechanism, mixed and non-IR equilibria included. The constructions attaining robust bounds are IR in every equilibrium. This is neither favorable equilibrium selection nor implementation for arbitrary beliefs.
+
+\section{The indexed binary economy}\label{sec:binary}
+Let $m=2^q$, $J$ uniform on $[m]$, and $X\in\{0,1\}^m$ have independent fair bits, independent of $J$. Cost is $\ell$ if $X_j=1$ and $h$ otherwise, $0<\ell<v<h$. Write $g=v-\ell$. First-best surplus is $g/2$.
+
+Theorem~\ref{thm:exact} is the indexing example of Conitzer and Sandholm (2004): in Theorem~1 of the full version of their paper, a two-step mechanism uses $n+1$ bits where every single-step mechanism uses $n+2^n$, in dominant strategies and in Bayes-Nash equilibrium. Here the construction is placed in a bilateral service market, with outcome-wise individual rationality, budget balance and implementation in every ex-post equilibrium. The interactive lower bound is the elementary count of leaves.
+
+\begin{theorem}[Exact implementation]\label{thm:exact}
+The first best can be fully implemented with $q+1$ interactive bits, and every interactive protocol that attains the first best uses at least $q+1$ worst-case bits. A simultaneous mechanism that attains the first best needs $a\ge m$ seller bits and $b\ge q$ buyer bits, so $m+q$ bits in total, and $m+q$ simultaneous bits suffice for full implementation.
+\end{theorem}
+\begin{proof}
+\emph{Interactive sufficiency.} The buyer announces an index in $q$ bits; the seller then sends one bit. An accepted announcement $k$ trades service $k$ at a preset price $p\in(\ell,v)$; a rejection means no trade and no payment. Take any ex-post equilibrium. At the all-low seller type, any announcement made with positive probability by some buyer type is accepted with probability one, because acceptance gives $p-\ell>0$ against that buyer type. A buyer type $j$ announcing $k\ne j$ therefore pays $p$ for a worthless service at this seller type, while announcing $j$ gives at least zero. So every buyer type announces truthfully. Against a truthful buyer $j$, acceptance is strictly optimal if $X_j=1$ and strictly worse if $X_j=0$. Every ex-post equilibrium is first best.
+
+\emph{Interactive lower bound.} In any protocol that attains the first best, every leaf reached with positive probability at the all-low seller type against buyer $j$ must give service $j$ with probability one, and every leaf reached at the all-high type must give no trade. So at least $m+1=2^q+1$ distinct leaves are reached, and some leaf has depth at least $q+1$. Random coins do not change this count.
+
+\emph{Simultaneous lower bound.} Let seller types differing at $j$, with $X_j=1$ and $X'_j=0$, both send $s$ with positive probability, and let buyer $j$ send $z$ with positive probability. First best requires trade of $j$ with probability one at $(s,z)$ for the first pair of types and no trade for the second, a contradiction. Hence the $2^m$ seller types have disjoint supports and $a\ge m$. At the all-low type, buyer type $j$ must receive service $j$ at each of its messages, so buyer types have disjoint supports and $b\ge q$. No incentive or IR constraint is used.
+
+\emph{Simultaneous sufficiency.} The seller reports $\hat x\in\{0,1\}^m$ and the buyer an index $\hat\jmath$. Service $\hat\jmath$ trades at price $p$ if $\hat x_{\hat\jmath}=1$; otherwise there is no trade and no payment. In any ex-post equilibrium the all-low seller type reports $\hat x_k=1$ with probability one for every $k$ announced by some buyer type, so, as above, every buyer type is truthful. Against a truthful buyer $j$, reporting $\hat x_j=X_j$ is strictly optimal for every seller type. Hence every equilibrium is first best and IR.
+\end{proof}
+
+Even without IR or incentive constraints, near-efficiency requires linear seller communication in a simultaneous mechanism. Given the seller message, predict $X_j$ by drawing a buyer message from $\beta_j$ and an outcome from the lottery, and predicting one if and only if service $j$ is selected. This prediction has the joint law of the actual outcome, because the buyer's coins are independent of the seller's type and message. Let $\delta_j$ be its error probability and $\delta=m^{-1}\sum_j\delta_j$; the bound below is informative for $\delta<1/2$. Each error costs surplus at least $\min(g,h-v)$, so the surplus loss is at least $\min(g,h-v)\delta$. Fano's inequality gives $H(X_j\mid S)\le\Hh(\delta_j)$, where $\Hh$ is binary entropy, and independence of the bits and concavity of $\Hh$ give $a\ge I(X;S)\ge m-\sum_j\Hh(\delta_j)\ge m(1-\Hh(\delta))$. This is the random access code bound of Ambainis, Nayak, Ta-Shma, and Vazirani (2002), applied here to the surplus loss.
+
+For a used seller message $s$, let $T(s)$ be the set of indices $j$ such that some message in the support of $\beta_j$ yields trade of $j$ with positive probability at $s$. Write $S$ also for the random seller message. We say that $s$ certifies $j$ if $j\in T(s)$. By the consequences of IR in Section~\ref{sec:env}, every seller type that sends $s$ has $X_j=1$ for all $j\in T(s)$, so $H(X\mid S=s)\le m-|T(s)|$; and buyer $j$ trades, with surplus $g$, only if $j\in T(S)$. Hence for every IR reference, with any tolerance and without a rent floor,
+\begin{equation}
+ a\ge H(S)\ge I(X;S)\ge \E |T(S)|,\qquad
+ \val\le \frac{g}{m}\E|T(S)|\le \frac{ga}{m}. \label{eq:cert}
+\end{equation}
+
+Impose a rent floor $\eta\in(0,g]$ and write $\lambda=\varepsilon/\eta$.
+
+\begin{theorem}[Finite positive-rent frontier]\label{thm:finite}
+Fix a rent floor $\eta\in(0,g]$. With $K$ simultaneous bits, a free split and exact incentives, the selected IR value, with allocation lotteries and mixed reports by both agents allowed, is
+\[
+ \val_K=\frac{g}{2m}\max\{ k\in\{0,\ldots,m\}:
+ k+\lceil\log_2(k+\one_{\{k<m\}})\rceil\le K\}.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Step 1: active services are certified.} Call service $j$ active if $j\in T(s)$ for some used seller message $s$. Every type sending $s$ has $X_j=1$, every realized trade yields profit at least $\eta$, and no-trade transfers vanish. So a seller with $c_{\theta j}=\ell$ earns some $\pi(s,j)>0$ against $\beta_j$ by sending $s$, whatever its other costs. Under exact incentives every message in the support of a low-cost type is a best reply to $\beta_j$, so it earns at least $\pi(s,j)>0$, which requires trade of $j$; that message therefore certifies $j$. A high-cost type never certifies $j$. Thus every used message determines $X_j$ for every active $j$.
+
+\emph{Step 2: counting.} With $k$ active services, all $2^k$ patterns of active bits occur, so $a\ge k$. For each active $j$, some message of buyer $j$ yields trade of $j$ at a used seller message. No other buyer type can use that message, since it would receive a worthless service at a positive price on the reference. If $k<m$, the inactive buyer types use messages that yield no trade at any used seller message, which requires at least one further message. Hence $|B|\ge k+\one_{\{k<m\}}$ and $b\ge\lceil\log_2(k+\one_{\{k<m\}})\rceil$.
+
+\emph{Step 3: value.} An inactive service yields no surplus; an active service yields at most $g\Prb(X_j=1)/m=g/(2m)$.
+
+\emph{Step 4: attainment.} Choose $k$ services. The seller reports their $k$ bits; the buyer reports one of these indices or a null message. Service $j$ trades at price $\ell+\eta\in(\ell,v]$ if the buyer reports $j$ and the seller's bit $j$ is one. Truthful reporting is an exact ex-post equilibrium: a low-cost seller gains $\eta$ by reporting one, and a high-cost seller would lose $h-\ell-\eta>0$; a buyer gets $v-\ell-\eta\ge0$ from the truth and at most zero from any other message. Every trade is IR with profit $\eta$.
+\end{proof}
+At $K=q+1$ the largest admissible $k$ satisfies $q+1-\lceil\log_2(k+2)\rceil\le k\le q+1-\lceil\log_2(k+1)\rceil$, so $k=q-\log_2q+O(1)$ and $m\val_K/(gq)=k/(2q)\to1/2$.
+
+\paragraph{Two finite qualifications.} For zero rent let $m=32$, $K=13$, $g=3/8$ (for instance $\ell=1/8$, $v=1/2$, $h=1$). Partition 24 services into four groups of three disjoint pairs. In each group the seller reports one entirely low-cost pair or none using two bits; if several pairs qualify it reports the first; the buyer uses five bits. At price $\ell$ seller profit is zero. A group has a feasible pair with probability $1-(3/4)^3=37/64$; the expected number of certified services, $37/8$, exceeds the positive-rent count $9/2$, improving welfare by $3/2048$. For Bayesian rather than ex-post incentives let $m=64,K=20$, seven groups with 14 seller bits and six buyer bits, $\ell=1/8,v=1/2,h=1,p=3/8$. A feasible pair yields positive profit against the uniform buyer; a pair with a high-cost service yields negative total profit. Hence a seller selecting feasible menus is Bayesian optimal, and the buyer is truthful. The expected count $259/32$ exceeds $15/2$, improving welfare by $57/16384$. Neither example contradicts Theorem~\ref{thm:finite}: each relaxes one of its assumptions. Both examples are checked in exact rational arithmetic by a program (Section~\ref{sec:programs}).
+
+\section{Approximate incentives: sharp simultaneous welfare}\label{sec:approx}
+Let $K=q+1$, $q\to\infty$, and fix $g,\eta,\lambda$. Define
+\[
+ I_p(d)=\Hh(pd)-p\Hh(d),\quad I(d)=I_{1/2}(d),\quad
+ C(d)=\max_{p\in[0,1]}I_p(d).
+\]
+These are mutual information and capacity for a binary channel with no false positives and true-positive probability $d$. Differentiation in $p$ gives
+\[
+ C(d)=\log_2(1+d(1-d)^{(1-d)/d}),\quad
+ I'(d)=\tfrac12\log_2((2-d)/(1-d))
+\]
+for $0<d<1$; $C$ extends continuously by $C(0)=0$ and $C(1)=1$, $I'(0)=1/2$, and $I'(d)\to\infty$ as $d\to1$. In this section $\val_{q+1}$ is the selected value with $K=q+1$ bits, a free split, rent floor $\eta$ and tolerance $\varepsilon=\lambda\eta$, within the class of reports and allocations named in each statement.
+
+\begin{theorem}[Sharp asymptotic frontier]\label{thm:frontier}
+For unrestricted allocation lotteries and independent mixed reports,
+\[
+ F(\lambda):=\lim_{q\to\infty}\frac{m\val_{q+1}}{gq}=
+ \begin{cases}
+ 1/2 &\lambda=0,\\
+ s/(2R)&0<\lambda<1,\ R=C(1-\lambda),\ s=I^{-1}(R),\\
+ 1&\lambda\ge1 .
+ \end{cases}
+\]
+(The constant $s$ should not be confused with a seller message $s$; in this section the latter appears only in the proofs of the upper bounds.)
+With pure seller reporting and allocation lotteries the limit is $\max(1/2,\min(\lambda,1))$. With pure reports by both agents and deterministic allocations it is $1/2$ for $\lambda<1$ and $1$ for $\lambda\ge1$.
+\end{theorem}
+\begin{proof}[Pure-report upper bound]
+Let the seller report purely, type $\theta$ sending $s_\theta$. For each $j$ let $M_j$ be the largest expected profit of a low-cost seller against $\beta_j$ over used seller messages; by the consequences of IR it does not depend on the other costs. Let $r_j=M_j/\eta$, call $j$ strong if $r_j>\lambda$, and let $k$ be the number of strong indices.
+
+\emph{Strong indices.} A low-cost type can earn $M_j$ by sending the maximizing used message, so its own message earns at least $M_j-\varepsilon>0$ and certifies $j$; a high-cost type never certifies $j$. So $X_j$ is a function of $S$ for every strong $j$.
+
+\emph{Weak indices.} Every trade yields profit at least $\eta$, so at a used message $s$ the probability of trade against $\beta_j$ is at most $M_j/\eta=r_j\le\lambda$, and it is zero unless $j\in T(s)$.
+
+\emph{Information and value.} Since $H(X\mid S)\le\sum_{j\ \rm weak}\{1-\Prb(j\in T(S))\}$, we have $a\ge I(X;S)\ge k+\sum_{j\ \rm weak}\Prb(j\in T(S))$. Each strong index contributes at most $g/(2m)$, so
+\[
+ \val\le \frac{g}{m}\Bigl[\frac{k}{2}+\min(1,\lambda)(a-k)\Bigr]\le \frac{ga}{m}\max\Bigl(\frac{1}{2},\min(1,\lambda)\Bigr).
+\]
+As $a\le q+1$, the coefficient is at most $\max(1/2,\min(\lambda,1))$ in the limit. With pure reports by both agents and deterministic allocations, every active index has $M_j\ge\eta$ and is strong when $\lambda<1$; then $\val\le ga/(2m)$ and the coefficient is at most $1/2$. For $\lambda\ge1$, (\ref{eq:cert}) gives $1$.
+\end{proof}
+\begin{proof}[Mixed-report upper bound]
+Let $0<\lambda<1$ and define $M_j$ and $r_j$ as in the previous proof, now with mixed reports. Let $Z_j=\one_{\{j\in T(S)\}}$, $d_j=\Prb(Z_j=1\mid X_j=1)$, and $t_j=(1-\lambda/r_j)_+$, with $t_j=0$ if $r_j=0$.
+
+\emph{Step 1: coverage at every type.} Fix a type $x$ with $x_j=1$. A used message $s$ earns it at most $M_j$ against $\beta_j$ if $Z_j(s)=1$ and zero otherwise, so its reference profit is at most $M_j\Prb(Z_j=1\mid X=x)$. Deviating to the maximizing used message earns $M_j$, so $\varepsilon$-optimality gives $\Prb(Z_j=1\mid X=x)\ge t_j$. A type with $x_j=0$ has $Z_j=0$ with probability one.
+
+\emph{Step 2: surplus.} At a used message $s$ the probability of trade against $\beta_j$ is at most $r_j$, and zero if $Z_j(s)=0$. Hence $\val\le (g/m)\sum_j\min(1,r_j)\Prb(Z_j=1)=(g/2m)\sum_j\min(1,r_j)d_j$.
+
+\emph{Step 3: two information bounds.} For independent bits, $I(X;S)\ge\sum_jI(X_j;S)\ge\sum_jI(X_j;Z_j)$, and $X_j\mapsto Z_j$ is a channel with no false positives and true-positive probability $d_j$. Hence
+\begin{equation}
+ a\ge\sum_j I(d_j). \label{eq:uniform}
+\end{equation}
+Keep the reporting strategies and give $X$ the product prior with $\Prb(X_j=1)=p_j$, where $p_j$ maximizes $I_{p_j}(t_j)$. By Step 1, under this prior $Z_j=0$ when $X_j=0$ and $\Prb(Z_j=1\mid X_j=1)\ge t_j$. As $I_p(d)$ is increasing in $d$, the same argument gives
+\begin{equation}
+ a\ge\sum_j C(t_j). \label{eq:capacity}
+\end{equation}
+
+\emph{Step 4: combination.} Lemma~\ref{lem:scalar} in Appendix~\ref{app:scalar} shows, for $A=1/I'(s)>0$ and $D=s/R-A>0$, that
+\[
+ \min(1,r)d\le A I(d)+D C((1-\lambda/r)_+)\qquad (r\ge0,\ 0\le d\le1),
+\]
+with capacity argument zero at $r=0$. Applying it to each $j$ and using (\ref{eq:uniform}) and (\ref{eq:capacity}) gives $\sum_j\min(1,r_j)d_j\le(A+D)a=sa/R$, hence $\val\le gas/(2mR)$. Since $a\le q+1$, $\limsup_q m\val_{q+1}/(gq)\le s/(2R)$. At $\lambda=0$ the bound $1/2$ follows from Theorem~\ref{thm:finite}, and for $\lambda\ge1$ the bound $1$ follows from (\ref{eq:cert}).
+\end{proof}
+\begin{proof}[Mixed-report achievability]
+Fix $0<\lambda<1$, $c=1-\lambda$, $R=C(c)$, and a rate $R'\in(R,1)$. Since $C(c)>I(c)$, $s>c$.
+
+\emph{Step 1: inclusion rates.} Fix $d_*\in(c,I^{-1}(R'))$ and let $\delta_0=R'-I(d_*)>0$. Since $C$ is continuous, there is $\rho>0$ with $c+2\rho<d_*$ and $C(c+2\rho)<R'$; let $\delta>0$ be at most $\delta_0/2$ and at most $R'-C(c+2\rho)$. Since $(p,d)\mapsto I_p(d)$ is uniformly continuous on $[0,1]^2$, there is $\kappa>0$ with $I_p(d_*)\le R'-\delta$ for $|p-1/2|\le\kappa$. Put $d_p=d_*$ for $|p-1/2|\le\kappa$ and $d_p=c+2\rho$ otherwise. Then $d_p\ge c+2\rho$ and $I_p(d_p)\le R'-\delta$ for all $p$.
+
+\emph{Step 2: mechanism.} Name $n=\lfloor(q-3\log_2q)/R'\rfloor$ services. Buyer types $j\le n$ report $j$ and the others report a null message, which uses $\lceil\log_2(n+1)\rceil$ bits. For each $t\in\{0,\ldots,n\}$ the seller has a codebook $\mathcal C_t$ of $N=\lceil2^{nR'}\rceil$ menus, each a subset of the named services of size $r_t=\lceil d_{t/n}t\rceil\le t$; repeated menus are kept as distinct messages. A seller whose low-cost set among the named services is $F$, with $|F|=t$, reports a menu drawn uniformly from the menus in $\mathcal C_t$ contained in $F$. If the buyer reports $j$ and $j$ is in the menu, service $j$ trades at price $\ell+\eta$; otherwise there is no trade and no payment. The seller uses at most $nR'+\log_2(n+1)+2$ bits and the buyer at most $\log_2(n+1)+1$. The total is at most $q-3\log_2q+2\log_2(n+1)+3$, which is at most $q+1$ for large $q$.
+
+\emph{Step 3: codebooks.} Draw all menus independently, each uniform among subsets of size $r_t$. For $|F|=t$ a menu lies in $F$ with probability $P_t=\binom t{r_t}/\binom n{r_t}$; for $t=0$ the empty menu always qualifies. If $t\ge\sqrt n$, the bounds $n\Hh(k/n)-\log_2(n+1)\le\log_2\binom nk\le n\Hh(k/n)$ give $P_t\ge2^{-nI_{t/n}(r_t/t)-2\log_2(n+1)}$. Moreover $r_t/t\in[d_{t/n},d_{t/n}+n^{-1/2}]$, so by uniform continuity $I_{t/n}(r_t/t)\le R'-\delta/2$ for large $n$. If $1\le t<\sqrt n$, then $P_t\ge\binom n{r_t}^{-1}\ge n^{-\sqrt n}$. In both cases $NP_t\ge2^{\delta n/4}$ for large $n$. Let $N_F$ be the number of menus contained in $F$. Given $N_F$, these menus are independent uniform subsets of $F$ of size $r_t$, and each contains a given $i\in F$ with probability $r_t/t\ge c+2\rho$. By Chernoff's and Hoeffding's bounds, $\Prb(N_F<NP_t/2)\le e^{-NP_t/8}$, and given $N_F\ge NP_t/2$, the probability that fewer than a fraction $c$ of them contain $i$ is at most $e^{-4\rho^2NP_t}$. A union bound over the at most $(n+1)2^n$ pairs $(F,i)$ shows that, for large $n$, some codebooks satisfy: every $F$ contains a menu of $\mathcal C_{|F|}$, and every $i\in F$ lies in at least a fraction $c$ of the menus of $\mathcal C_{|F|}$ contained in $F$.
+
+\emph{Step 4: incentives and IR.} A seller type with $X_j=1$, $j\le n$, lists $j$ with probability at least $c$ and earns at least $c\eta$ against buyer $j$; no message earns more than $\eta$, so its regret is at most $\lambda\eta=\varepsilon$. A type with $X_j=0$ never lists $j$ and earns zero, while listing $j$ earns $\ell+\eta-h<0$, so its regret is zero. Against the null message every seller message earns zero. A named buyer gets $v-\ell-\eta\ge0$ from the truth when served and zero otherwise, and at most zero from any other message; an unnamed buyer gets zero from the null message and at most zero otherwise. Buyers' incentives are exact. Every reference trade is a low-cost service at price $\ell+\eta$, IR with profit $\eta$.
+
+\emph{Step 5: value.} Each trade yields surplus $g$, so $\val\ge(g/m)\E r_{|F|}$, where $|F|\sim\mathrm{Bin}(n,1/2)$. Since $\Prb(||F|/n-1/2|>\kappa)\to0$, $\E r_{|F|}\ge d_*n/2-o(n)$, and $n/q\to1/R'$. Hence $\liminf_q m\val_{q+1}/(gq)\ge d_*/(2R')$. Letting $d_*\uparrow I^{-1}(R')$ and then $R'\downarrow R$ gives $\liminf\ge s/(2R)$, which with the upper bound proves the limit.
+
+\emph{Endpoints.} At $\lambda=0$ Theorem~\ref{thm:finite} gives $1/2$. For $\lambda\ge1$ the pure-report construction below with $\alpha=1$ gives $1$.
+\end{proof}
+\begin{proof}[Pure-report achievability]
+The construction of Theorem~\ref{thm:finite} is pure and deterministic and attains $1/2$. Let $\alpha=\min(1,\lambda)>0$, and name $n=q^3$ services. Let $b=\lceil\log_2(n+1)\rceil$, $a=q+1-b$ and $k=a-2\lceil\log_2q\rceil$, which is positive for large $q$. Draw $2^a-1$ menus independently and uniformly among $k$-subsets of the named services, and reserve one null seller message. By Chebyshev's inequality, the low-cost set $F$ among the named services has $|F|\ge n/2-n/q$ with probability at least $1-1/(4q)$. For such $F$ a menu lies in $F$ with probability at least $((|F|-k)/n)^k\ge2^{-k}(1-3/q)^q\ge2^{-k}e^{-4}$ for large $q$. So no menu lies in $F$ with probability at most $\exp(-e^{-4}(2^a-1)2^{-k})\le\exp(-e^{-4}(q^2-1))$. Averaging over codebooks, some codebook leaves the seller without a feasible menu with probability $o(1)$ under the prior. The seller sends the first feasible menu in a fixed order, or the null message if there is none. If the buyer reports $j$ and $j$ is in the menu, service $j$ trades with probability $\alpha$ at price $\ell+\eta$. A seller gains at most $\alpha\eta\le\varepsilon$ from any deviation, high-cost services are never listed, buyers are exactly truthful, and every realized trade has profit $\eta$. The surplus is $(g\alpha/m)k(1-o(1))$ and $k/q\to1$, so the coefficient tends to $\alpha$; at $\alpha=1$ allocations are deterministic. This proves the remaining assertions.
+\end{proof}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.93\linewidth]{../figures/frontier.pdf}
+\caption{The asymptotic selected-equilibrium coefficient $\lim_q m\val_{q+1}/(gq)$ of Theorem~\ref{thm:frontier} at the interactive bit budget $K=q+1$, for the three classes of reports and allocations.}
+\label{fig:frontier}
+\end{figure}
+\begin{table}[ht]
+\centering
+\caption{Normalized frontier coefficients $\lim_q m\val_{q+1}/(gq)$ of Theorem~\ref{thm:frontier}}
+\label{tab:frontier}
+\input{../results/frontier_rows.tex}\\[3pt]
+\small The loose bound $(1-\lambda)/(2I(1-\lambda))$ is an upper bound for the mixed optimum, since $s\ge c$ and $d/I(d)$ decreases; its endpoint values are limits.
+\end{table}
+Inside $(0,1)$ the mixed coefficient $s/(2R)=s/(2I(s))$ strictly exceeds the pure lottery coefficient. Since $I(s)<s$, it exceeds $1/2$. Strict convexity of $I$ with $I(0)=0$ gives $s/I(s)>1/I'(s)$, and the auxiliary estimate $\lambda I'(s)\le1/2$ of Appendix~\ref{app:scalar} gives $1/I'(s)\ge2\lambda$, so $s/(2I(s))>\lambda$. Randomizing privately over feasible menus differs from randomizing trade after a deterministic report. Mixed reports distribute coverage across low-cost coordinates rather than guaranteeing some and ignoring others.
+
+\section{Full implementation in the binary economy}\label{sec:full}
+Equilibrium selection is crucial: a mechanism with a good reference may also admit pooling without trade.
+
+\begin{lemma}[Pooling obstruction]\label{lem:pool}
+Suppose an exact IR reference exists, and a seller type $H$ has costs above all buyer values. If there is a buyer index $j_0$ at which every seller type obtains zero reference profit, the mechanism has an ex-post equilibrium with zero trade: all sellers use $\sigma_H$ and all buyers use $\beta_{j_0}$.
+\end{lemma}
+\begin{proof}
+IR at $(H,j_0)$ implies no trade and zero transfers on these supports. Given $\beta_{j_0}$ no seller type can obtain positive profit by deviating, by the reference best-response inequality and zero reference profit. Against $\sigma_H$, every buyer type has zero reference utility by IR and thus cannot gain by deviating to any report. The pooled strategies are exact ex-post mutual best replies.
+\end{proof}
+
+\begin{theorem}[Robust zero-welfare threshold]\label{thm:robust}
+In the binary economy with exact incentives, no rent floor and a free split of $K$ simultaneous bits, $W_K=0$ for $K<m+q$ and $W_K=g/2$ for $K\ge m+q$; with a fixed split $(a,b)$, $W=g/2$ if $a\ge m$ and $b\ge q$, and $W=0$ otherwise. Interactive full implementation obtains $g/2$ with $q+1$ bits.
+\end{theorem}
+\begin{proof}
+Suppose that for every index $j$ some low-cost seller earns strictly positive expected reference profit against $\beta_j$. That seller uses a message $s$ with $j\in T(s)$. Every other low-cost type can earn the same profit by sending $s$, so under exact incentives each message in its support earns at least that much, and therefore certifies $j$. High-cost types never certify $j$. Hence every used message determines all $m$ bits, and $a\ge m$. As in Theorem~\ref{thm:finite}, each buyer type needs its own trade-capable message, so $b\ge q$. Thus, if $a<m$ or $b<q$, some index $j_0$ gives every low-cost seller zero reference profit; high-cost sellers earn zero there by IR, and Lemma~\ref{lem:pool} yields a no-trade equilibrium. The no-trade mechanism guarantees zero. For $a\ge m$ and $b\ge q$, the full-report construction of Theorem~\ref{thm:exact} has only first-best IR equilibria, and the interactive construction does the same with $q+1$ bits.
+\end{proof}
+An approximate counterpart for a \emph{pure seller} $\varepsilon$-reference is instructive. If $K<m+q$ (free split), there is an index $j_0$ at which maximum low-cost profit over used seller reports is at most $\varepsilon$; otherwise all low-cost bits are certified, as in the pure-report upper bound of Theorem~\ref{thm:frontier}. Thus each seller earns at most $\varepsilon$ in its reference at $j_0$, and unilateral profit against $\beta_{j_0}$ is at most $2\varepsilon$ even allowing unused reports. Pooling on $\sigma_H,\beta_{j_0}$ yields a no-trade $2\varepsilon$-ex-post equilibrium; buyers' regret is at most $\varepsilon$. If every seller report is used, seller regret is at most $\varepsilon$ as well. This is not a claim about arbitrary mixed approximate references or exact robustness of an approximate equilibrium.
+
+\section{General finite costs: compatibility and lotteries}\label{sec:general}
+Assume throughout this section there are common cost extrema $L,H$ with $c_{Lj}=\min_\theta c_{\theta j}<v_j<c_{Hj}$ and $c_{Hj}=\max_\theta c_{\theta j}$ for each $j$. The prior can be correlated but has full support; write $\pi_{\theta j}>0$ for the probability of the pair $(\theta,j)$, $\pi_\theta=\sum_j\pi_{\theta j}$ and $\pi_{j|\theta}=\pi_{\theta j}/\pi_\theta$. For a vector $p\in\prod_j[c_{Lj},v_j]$, define a ternary compatibility relation between a type $\theta$ and a binary codeword $z\in\{0,1\}^m$:
+\[
+ z_j=1 \text{ if }c_{\theta j}<p_j,\qquad
+ z_j=0 \text{ if }c_{\theta j}>p_j,
+ \qquad z_j\text{ arbitrary if }c_{\theta j}=p_j.
+\]
+Let $\mathcal L(p)$ be the minimum number of codewords covering all types, with each type compatible with at least one. Let $\mathcal L_{\mathrm{FB}}=\mathcal L(v)$ and
+\[
+ D=\min_{p_j\in(c_{Lj},v_j]}\lceil\log_2\mathcal L(p)\rceil .
+\]
+These are finite optimizations: for each coordinate it suffices to use cost ties and one representative from each interval between successive costs and endpoints.
+
+\begin{theorem}[Robust communication thresholds]\label{thm:cover}
+With a free split of $K$ bits, a positive robust guarantee is feasible exactly when $K\ge D+\lceil\log_2 m\rceil$, and robust first best is feasible exactly when $K\ge \lceil\log_2\mathcal L_{\mathrm{FB}}\rceil+\lceil\log_2 m\rceil$. With a fixed split $(a,b)$ the conditions are $a\ge D$, respectively $a\ge\lceil\log_2\mathcal L_{\mathrm{FB}}\rceil$, together with $b\ge\lceil\log_2 m\rceil$. The necessity parts hold for all mechanisms, including allocation lotteries, mixed reference strategies and arbitrary off-path outcomes.
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (collapsed reference).} Fix a mechanism with an exact IR reference $(\sigma,\beta)$. A seller message is \emph{used} if some $\sigma_\theta$ gives it positive probability. For a message $s$ and an index $j$ let $Q_{sj}$ be the probability that service $j$ is traded and $T_{sj}$ the expected payment when the seller sends $s$ and the buyer follows $\beta_j$. If $s$ is used by $\theta$, IR on the reference supports at $(\theta,j)$ implies that no other service is traded, that no-trade outcomes carry no transfer and that every realized price lies in $[c_{\theta j},v_j]$; hence $c_{\theta j}Q_{sj}\le T_{sj}\le v_jQ_{sj}$, and $T_{sj}=0$ when $Q_{sj}=0$. For a used message $s'$ the expected profit of $\theta$ from $s'$ against $\beta_j$ is $T_{s'j}-c_{\theta j}Q_{s'j}$, since only service $j$ is traded and no-trade transfers vanish at reference pairs; for an unused message other services may be traded. Exact ex-post optimality therefore implies that every message used by $\theta$ maximizes $T_{s'j}-c_{\theta j}Q_{s'j}$ over all used messages $s'$, for every $j$.
+
+\emph{Step 2 (positive guarantee: seller messages).} Suppose the guarantee is positive. By Lemma~\ref{lem:pool}, at every index $j$ some type has a positive expected reference profit, so some used message has $Q_{sj}>0$. Put $\bar p_j=\max\{T_{sj}/Q_{sj}: s \text{ used},\ Q_{sj}>0\}$. By Step 1, $\bar p_j\le v_j$, and $\bar p_j>c_{Lj}$ because some type earns a positive profit at $j$. Let $s$ be used by $\theta$. If $c_{\theta j}<\bar p_j$, the message attaining $\bar p_j$ gives $\theta$ a positive profit at $j$, so $s$ does too, and therefore $Q_{sj}>0$. If $c_{\theta j}>\bar p_j$ and $Q_{sj}>0$, Step 1 gives $T_{sj}/Q_{sj}\ge c_{\theta j}>\bar p_j$, which contradicts the definition of $\bar p_j$; so $Q_{sj}=0$. Hence the word $(\one_{\{Q_{sj}>0\}})_j$ of every message used by $\theta$ is compatible with $\theta$ at $\bar p$, the words of the used messages cover all types at $\bar p$, and the seller has at least $\mathcal L(\bar p)$ messages. As $\bar p_j\in(c_{Lj},v_j]$, this gives $a\ge D$.
+
+\emph{Step 3 (buyer messages).} At each index $j$ some used message $s$, sent by some $\theta$, and some message $z$ in the support of $\beta_j$ trade service $j$ with positive probability. If $z$ were also in the support of $\beta_{j'}$ with $j'\ne j$, the pair $(\theta,j')$ would have a reference outcome that trades an undesired service, which IR excludes. So the $m$ buyer types use pairwise distinct messages, and $b\ge\lceil\log_2 m\rceil$.
+
+\emph{Step 4 (first best).} The reference is an equilibrium, so robust first best requires it to trade surely at every pair with $c_{\theta j}<v_j$. Thus $Q_{sj}=1$ for every message used by such a type, and $Q_{sj}=0$ when $c_{\theta j}>v_j$ by IR. The words $(\one_{\{Q_{sj}=1\}})_j$ of the used messages therefore cover all types at $v$, and the seller has at least $\mathcal L_{\mathrm{FB}}$ messages. At $(L,j)$ service $j$ is traded surely, so the argument of Step 3 again requires $m$ distinct buyer messages.
+
+\emph{Step 5 (sufficiency).} Fix $p$ with $p_j\in(c_{Lj},v_j]$ for all $j$ and a cover of minimum size $\mathcal L(p)$ at $p$. It contains the all-one word, forced by $L$, and the all-zero word, forced by $H$ since $c_{Hj}>v_j\ge p_j$. The seller's messages are exactly the words of the cover and the buyer's messages exactly the indices $1,\dots,m$; at $(z,k)$ service $k$ is traded at price $p_k$ if $z_k=1$, and otherwise nothing is traded and nothing is paid. Take any ex-post equilibrium $(x,y)$. Against $y_j$ type $L$ earns $\sum_k y_j(k)z_k(p_k-c_{Lk})$ with all coefficients $p_k-c_{Lk}$ positive. Since $x_L$ is a best reply to every $y_j$, each word in its support has $z_k=1$ for every $k$ that some buyer type reports with positive probability. Hence at $L$ a report $k\ne j$ by buyer $j$ yields $-p_k<0$, while the truthful report yields at least $0$, and every buyer type reports truthfully. Against truthful reports a word is a best reply of $\theta$ exactly when it is compatible with $\theta$ at $p$, so each seller type mixes over compatible words of the cover. Every trade then has $c_{\theta j}\le p_j\le v_j$ and nonnegative surplus, and every pair $(L,j)$ trades with surplus $v_j-c_{Lj}>0$; the guarantee is positive. Truthful reports together with one compatible word per type form an exact IR reference. If $p=v$, every compatible word trades each pair with $c_{\theta j}<v_j$ and no pair with $c_{\theta j}>v_j$, so every equilibrium attains first best. The mechanism uses $\lceil\log_2\mathcal L(p)\rceil$ seller bits and $\lceil\log_2 m\rceil$ buyer bits.
+\end{proof}
+
+\paragraph{Pure deterministic robust optimization.}
+Consider mechanisms with deterministic outcomes, at most $2^a$ seller messages and $2^b\ge m$ buyer messages, that possess an exact IR reference in which both agents use pure strategies. Their best robust guarantee is the maximum, over prices $p$ with $p_j\in(c_{Lj},v_j]$ for every $j$ and over covers $\mathcal C$ at $p$ with at most $2^a$ words, of
+\begin{equation}
+ \sum_\theta \pi_\theta \min_{z\in\mathcal C\text{ compatible with }\theta}
+       \sum_j\pi_{j|\theta}(v_j-c_{\theta j})z_j , \label{eq:detcover}
+\end{equation}
+and it is zero if no such cover exists.
+
+\emph{Attainment.} The mechanism of Step 5 in the proof of Theorem~\ref{thm:cover}, built on $(p,\mathcal C)$, has as equilibria exactly the profiles with truthful buyers in which each seller type mixes over its compatible words; the worst of them gives \eqref{eq:detcover}.
+
+\emph{Upper bound.} Let the reference be $s_\theta$ for the seller and $z_j$ for the buyer, and let the guarantee be positive. By Lemma~\ref{lem:pool} every index has a type with positive reference profit, so the messages $z_j$ are distinct, as in Step 3. If two used seller messages traded service $j$ against $z_j$ at prices $t<t'$, the type sending the first would gain against buyer type $j$ by sending the second; so all used messages that trade $j$ do so at one price $p_j$, and $p_j\in(c_{Lj},v_j]$ by IR and the positive profit at $j$. Used messages that do not trade $j$ carry no transfer against $z_j$. Let $w(s)_j=1$ if $s$ trades $j$ against $z_j$. Ex-post optimality and IR make $w(s_\theta)$ compatible with $\theta$ at $p$, so the words of the used messages form a cover at $p$ with at most $2^a$ words. Now let each seller type send any used message whose word is compatible with it, and let the buyers keep $z_j$. Such a message gives $\theta$ the same payoff as $s_\theta$ against every $z_j$, so it is a best reply; and $z_j$ remains a best reply against it, because it is the reference message of some type. This profile is an ex-post equilibrium, and choosing for each type its compatible word of lowest surplus gives \eqref{eq:detcover}.
+
+Ties $c_{\theta j}=p_j$ allow either bit, so the minimum need not be first best, and the maximum runs over finitely many sign patterns of $c_{\theta j}-p_j$. The restriction $p_j>c_{Lj}$ matters: a price equal to $c_{Lj}$ closes column $j$ to positive profit, and Lemma~\ref{lem:pool} then gives zero. The formula does not cover deterministic mechanisms whose reference is mixed.
+
+\paragraph{Pure seller reporting with lotteries.}
+Now allow lotteries but keep the seller's reference pure. Collapse against the buyer reference as in Step 1 of the proof of Theorem~\ref{thm:cover}, let $U$ be the set of used seller messages, and let
+\[
+ \mathcal A_\theta=\bigcap_j \arg\max_{s\in U} (T_{sj}-c_{\theta j}Q_{sj})
+\]
+be the used messages that give $\theta$ the largest profit among used messages at every index. Since the reference message of $\theta$ is a best reply over all messages and lies in $U$, these are exactly the used messages that are best replies of $\theta$ at every index.
+
+\emph{Upper bound.} If $\theta$ switches to any $s\in\mathcal A_\theta$, it stays optimal against every $\beta_j$, and every $\beta_j$ stays optimal against $s$, because $s$ is the reference message of some type. Switching all types at once is therefore an equilibrium, and the guarantee is at most $\sum_\theta\min_{s\in\mathcal A_\theta}\sum_j\pi_{\theta j}(v_j-c_{\theta j})Q_{sj}$.
+
+\emph{Attainment.} Suppose the guarantee is positive, so that every index has a type with positive reference profit. The canonical mechanism has seller messages $U$, buyer messages $1,\dots,m$, and at $(s,j)$ trades service $j$ with probability $Q_{sj}$ at conditional price $T_{sj}/Q_{sj}$ (no trade and no transfer if $Q_{sj}=0$). The reference message of $L$ maximizes every column and earns a positive profit in each, so every best reply of $L$ to any buyer strategy trades each reported index with positive probability and positive expected payment. As in Step 5 of the proof of Theorem~\ref{thm:cover}, buyers report truthfully in every equilibrium, sellers then mix over $\mathcal A_\theta$, and the upper bound is attained; the original reference remains an IR reference.
+
+\emph{Optimization.} The pure-seller robust optimum, when positive, is therefore the maximum of this bound over $|U|\le 2^a$, matrices $(Q,T)$ and best-reply sets $\mathcal A_\theta$. For fixed sets the constraints and the objective are linear; strict exclusions from $\mathcal A_\theta$ are open conditions, so the supremum equals the maximum of the same program over the closure of its feasible set. If the buyer has exactly $m$ messages, every buyer reference is pure, since each index needs its own message. None of this justifies restricting attention to pure seller references in general (Section~\ref{sec:mixedref}).
+
+\begin{proposition}[Allocation lotteries can strictly improve robustness]\label{prop:lottery}
+With two bits per agent there exists a three-service economy in which the optimal pure deterministic reference guarantee is $19/20$, but a lottery with pure reference reports guarantees $1031/1000$.
+\end{proposition}
+\begin{proof}
+All values are 3, buyer uniform and independent. Seller types and probabilities are
+\[
+\begin{array}{c|ccc|c}
+ &c_1&c_2&c_3&\pi\\\hline
+ L&.2&.2&.2&.2\\
+ A&1&2&4&.3\\
+ B&1.1&4&4&.3\\
+ C&4&2&4&.1\\
+ H&4&4&4&.1
+\end{array}
+\]
+Any positive robust deterministic cover uses $111$ and $000$. If $p_1\le1.1$, $B$ has the all-zero best reply (its other costs exceed value), so its worst welfare is zero. Even granting full feasible surplus to $A,C,L$ gives at most $0.56+0.3+1/30<0.95$. If $p_1>1.1$ and $p_2>2$, five distinct words $111,000,110,100,010$ are required. If $p_1>1.1,p_2\le2$, $B$ requires $100$; $A$ can select it and $C$ can select $000$. The resulting maximum is $0.56+0.2+0.19=0.95$, attained at prices $(1.5,.3,.5)$ and cover $\{000,111,100\}$.
+
+The lottery mechanism has four seller messages: $F$ offers services 1, 2, 3 surely at prices $(1.5,2,1.5)$; $A'$ offers services 1 and 2 surely at prices $1.5$ and $2$; $B'$ offers service 1 with probability $0.9$ at conditional price $1.55$; $R$ rejects. Every request not offered is rejected without transfer. The buyer's messages are exactly the three service names. Expected seller profits by service are
+\[
+\begin{array}{c|cccc}
+ &F&A'&B'&R\\\hline
+ L&(1.3,1.8,1.3)&(1.3,1.8,0)&(1.215,0,0)&(0,0,0)\\
+ A&(0.5,0,-2.5)&(0.5,0,0)&(0.495,0,0)&(0,0,0)\\
+ B&(0.4,-2,-2.5)&(0.4,-2,0)&(0.405,0,0)&(0,0,0)\\
+ C&(-2.5,0,-2.5)&(-2.5,0,0)&(-2.205,0,0)&(0,0,0)\\
+ H&(-2.5,-2,-2.5)&(-2.5,-2,0)&(-2.205,0,0)&(0,0,0)
+\end{array}
+\]
+At $L$ every best reply to any buyer strategy trades each named service at a positive price (service 1 is maximized only by $F$ and $A'$, service 3 only by $F$), so a false report is strictly worse than the truthful one and buyers report truthfully in every equilibrium. Against truthful reports each type has a unique best reply at all three services: $L$ sends $F$, $A$ sends $A'$ ($0.5>0.495$), $B$ sends $B'$ ($0.405>0.4$), and $C$ and $H$ send $R$, since every other message trades service 1 or 3 at a loss to them. The equilibrium outcome is therefore unique and IR, and the guarantee is
+\[
+ 0.56+0.3(2+1)/3+0.3(0.9)(1.9)/3=1.031 .
+\]
+\end{proof}
+
+\section{Mixed-reference robust implementation}\label{sec:mixedref}
+An off-path buyer report can constrain a mixed seller strategy without being used in any equilibrium. Take three services of value 3, seller types $L=(.2,.2,.2)$, $X=(1,2,2)$, $H=(4,4,4)$ with probabilities $(.2,.6,.2)$, and independent buyer probabilities $(1/3,1/2,1/6)$. The seller has four messages: reject; full, which serves all services at prices $(1.4,2,2)$; $A$, which offers service 1 with probability $.8$ at price $1.625$ and service 2 at price 2; and $B$, which offers service 1 in the same way and service 3 at price 2. Requests that a message does not offer are rejected. Besides naming a service, the buyer has two challenge messages. A challenge trades nothing and gives the buyer the receipts
+\[
+ (-2,-1,1,-1),\qquad(-2,-1,-1,1)
+\]
+against (reject, full, $A$, $B$), paid by the seller.
+
+\emph{Challenges are never used.} If a buyer type challenges with positive probability, reject is the unique best reply of $H$ against it: reject earns 2 per unit of challenge probability, every other message at most 1, and no message earns a positive amount from $H$ on a regular report. Against reject, the challenge gives that buyer $-2$ and a regular report gives $0$, a contradiction.
+
+\emph{Buyers are truthful.} Against regular reports every best reply of $L$ trades each named service at a positive price (service 1 is maximized only by full, service 2 by full and $A$, service 3 by full and $B$). So at $L$ a false report costs a positive price, while the truthful report gives a nonnegative payoff.
+
+\emph{Seller replies and welfare.} Against truthful reports $L$ sends full and $H$ rejects, both uniquely, and $X$ is indifferent between $A$ and $B$, which give it $.5$ on service 1 against $.4$ from full and $0$ on services 2 and 3. Let $\alpha$ be the probability that $X$ sends $A$. At $X$ truthful buyers get $.8(3-1.625)=1.1$, $\alpha$ and $1-\alpha$, and the two challenges give $2\alpha-1$ and $1-2\alpha$. No buyer gains from a challenge exactly when $1/3\le\alpha\le2/3$; these mixtures, with truthful buyers, full at $L$ and reject at $H$, are all the equilibria, and all are IR. Expected surplus is $0.98+0.2\alpha$, so the worst equilibrium surplus is $157/150$, whereas the same mechanism without challenges allows $\alpha=0$ and guarantees only $.98$. The example illustrates the mechanism; it is not an optimality result over pure references.
+
+\begin{theorem}[Asymptotic separation with a free total bit split]\label{thm:mixsep}
+There exists a family of general finite-cost economies and budgets $K$ for which the optimal pure-seller-reference robust guarantee tends to zero, while a mixed-reference mechanism guarantees at least $1/2-o(1)$. Both permit lotteries, arbitrary off-path transfers and independent mixed buyer strategies. Thus optimizing only over pure seller references cannot approximate general robust value by a constant multiplicative factor.
+\end{theorem}
+\begin{proof}
+Set $k=2^a-2$, $m=k+1$ services (one anchor and $k$ endpoints). All values are 3. There are types $L,H$ with all costs $.2,4$ respectively; intermediate pair types $\theta_{ij}$ for unordered endpoints have anchor cost 1, endpoint costs 2 at $i,j$ and 4 elsewhere. Give $L,H$ probability $\zeta$ each, pairs equal total probability $1-2\zeta$. Conditional on each pair $\theta_{ij}$, the buyer has probability $1-\tau$ on a specified favorite, one of $i,j$, with remaining probability $\tau$ distributed with full support (e.g.\ uniformly); at $L,H$ take uniform buyer. Use $a$ seller bits and $b=\lceil\log_2(2k+1)\rceil$ buyer bits.
+
+\emph{Mixed construction.} Regular seller messages are full, offering all services, $E_i$, offering the anchor and endpoint $i$, and reject. Price is 3 for anchor and 2 for endpoints. Each regular buyer report names its service. In addition there is a challenge for each $i$, yielding a buyer receipt of $+1$ at $E_i$, $-1$ at full or any other $E_l$, and $-2$ at reject, with no trade. The same $H$ argument as above rules out challenges in every equilibrium. At $L$, sellers must serve every regular report used by any buyer, since the seller benefits strictly and has the full message available. Buyers then cannot lie at $L$, as false reports yield negative payoff. Thus every regular buyer is truthful, and the seller must be optimal across all named services. At a pair $\theta_{ij}$, full is not optimal (trades costly endpoints); only $E_i,E_j$ are optimal, and both attain the seller's maximum for all regular buyer types simultaneously. Both yield zero buyer rent at anchor. The two challenge deviations by anchor therefore impose $\Prb(E_i),\Prb(E_j)\le1/2$; the pair mixes equally. At $L$ the regular full message is optimal and no challenge profitable, and at $H$ reject is optimal. All equilibria are IR with this allocation; the pair favorite receives its service with probability $1/2$. The contribution of $L$ is $2.8\zeta$, equal to $.14$ when $\zeta=.05$. Hence the lower bound is
+\begin{equation}
+ W_{\rm mix}\ge 2.8\zeta+(1-2\zeta)(1-\tau)/2. \label{eq:mixlower}
+\end{equation}
+
+\emph{Pure upper bound.} Consider any mechanism with an exact IR pure seller reference. If some buyer column has no strictly positive seller profit, Lemma~\ref{lem:pool} gives zero. Otherwise every service is active; buyer bits are at least $\lceil\log_2(k+1)\rceil=a$, since each needs its own trade-capable message. Collapse outcomes against $\beta_j$ to $Q,T$. The single $L$ reference message trades with positive probability for all columns; the single $H$ message trades none. Any other used report sent by a pair has endpoint support contained within its two endpoints. Since $a+b=2a+1$ for $k=2^a-2$ (for $a\ge3$), at most $2^{a+1}-2=2k+2$ other reports are available with a free split; at the fixed split at most $k$ are available. Call this bound $M$.
+
+Call an endpoint $e$ strict if $\max_{s}(T_{se}-2Q_{se})>0$, the maximum running over all used seller messages. For a used message, $T_{se}-2Q_{se}$ is the profit at $e$ of every pair containing $e$, since only service $e$ is traded against $\beta_e$ at a reference pair and these pairs all have cost 2 at $e$. Their reference messages are used best replies, so this maximum is the reference profit at $e$ of every pair containing $e$. Let $h$ be the number of strict endpoints. Every pair between two such endpoints requires its own distinct two-endpoint support. Thus $\binom h2\le M$. If no empty endpoint support is used by a pair, let $u$ be the number of endpoints missing a singleton support among reports used by pairs. Every pair of two missing singleton endpoints requires its own two-endpoint report, so $\binom u2\le M$. Write $H_M=\lfloor(1+\sqrt{1+8M})/2\rfloor$.
+
+For a pair having neither endpoint strict, every endpoint profit obtainable on its own column from a used message is at most zero, while the $H$ message gives zero. An existing singleton at one endpoint (sent by a pair) is a simultaneous best reply for any such pair containing that endpoint: anchor cost is identical across pairs, so the singleton maximizes anchor profit; the included endpoint has zero profit; other endpoints yield no trade. If an empty endpoint support was used by a pair, it is also a best reply for every pair having neither strict endpoint. These best replies allow adversarial omission of a favorite whenever a singleton of its other endpoint is available, or an empty support exists. As all these messages were used in a pure seller reference, buyers' best replies at each used message are preserved, even if their own reference is mixed. Hence we can choose adverse responses across pairs simultaneously.
+
+The favorite of a pair can therefore escape omission only if the pair has a strict endpoint or, when no pair uses an empty endpoint support, its other endpoint misses a singleton. Since $h\le H_M$ and $u\le H_M$, there are at most $h(k-1)+u(k-1)\le 2H_M(k-1)$ such pairs, and a fortiori at most
+\[
+ G=\min\{\tbinom{k}{2},\ M+2H_M(k-1)\}.
+\] Pair welfare beyond the favorite is at most $2\tau$ (anchor surplus 2, all other positive pair surplus at most 1). Consequently
+\begin{equation}
+ W_{\rm pure}\le 2.8\zeta+
+ (1-2\zeta)\left[(1-\tau)\frac{G}{\binom k2}+2\tau\right]. \label{eq:pureupper}
+\end{equation}
+The bound also applies if the pure reference is deterministic. Taking $\zeta=\tau=1/k$ gives $H_M=O(\sqrt{k})$, $G=O(k^{3/2})$, and $W_{\rm pure}=O(k^{-1/2})$ while $W_{\rm mix}\ge1/2-o(1)$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Finite robust separation, free total bit split ($\zeta=.05,\ \tau=.01$)}
+\label{tab:sep}
+\input{../results/separation_rows.tex}
+\end{table}
+At $k=254$ with the prescribed split (8 seller, 9 buyer bits), the pure upper bound is $.487768$ versus $.585500$ for mixed reports. At $k=510$ with a free 19-bit budget, the respective bounds are $.479486$ and $.585500$. The free-split bound at $k=254$ is inconclusive, not evidence against the construction. Off-path challenges rely on transfers that violate IR outside the reference; a universal veto or an incentive definition conditional on private coins would change the problem.
+
+\section{Computational efficiency and exact general optimization}
+\label{sec:computation}
+The preceding reduction to codebooks applies to restricted mechanisms. We now give a finite optimization description for arbitrary finite independently mixed ex-post equilibria, then show why general polynomial-time optimization is not expected.
+
+\subsection{Exact equilibrium evaluation and semialgebraic design}
+For specified message sets let $Q_{sz,k}$ be the allocation probability of service $k$ and $T_{sz}$ expected transfer. Allocation probabilities are nonnegative and sum to at most one. Payoffs and welfare are the linear functions
+\[
+ U_\theta(s,z)=T_{sz}-\sum_k c_{\theta k}Q_{sz,k},\quad
+ V_j(s,z)=v_jQ_{sz,j}-T_{sz},\quad
+ \Sigma_{\theta j}(s,z)=U_\theta(s,z)+V_j(s,z).
+\]
+For a fixed mechanism, enumerate nonempty allowed supports $A_\theta\subseteq S$ and $D_j\subseteq B$. The seller strategy vector must belong to the polytope
+\[
+ P_\theta=\left\{x\in\Delta(A_\theta):
+ \sum_s x_s[V_j(s,z)-V_j(s,z')]\ge0\
+  \forall j,z\in D_j,z'\in B\right\}.
+\]
+The buyer strategy vector lies in
+\[
+ R_j=\left\{y\in\Delta(D_j):
+ \sum_z y_z[U_\theta(s,z)-U_\theta(s',z)]\ge0\
+ \forall\theta,s\in A_\theta,s'\in S\right\}.
+\]
+Simplex elements may assign zero to allowed support entries. All strategies in $\prod_\theta P_\theta\times\prod_j R_j$ are ex-post equilibria. Conversely every such equilibrium is represented by its actual supports. Empty polytopes are discarded. The worst welfare on a product of polytopes is the minimum of
+\[
+ \sum_{\theta,j,s,z}\pi_{\theta j}x_{\theta s}y_{jz}\Sigma_{\theta j}(s,z)
+\]
+at a product of vertices: first minimize each seller vector with buyer vectors fixed, then choose vertex buyer vectors at fixed seller vectors. For fixed buyer vertices the individual seller linear minimizations separate by type. This is an exact finite evaluator, including equilibria that need not be IR.
+
+For mechanism design include $Q,T$ as unknowns. At pairs used by an IR reference, undesired services have zero probability, and $c_{\theta j}Q_{sz,j}\le T_{sz}\le v_jQ_{sz,j}$ for every using type pair; when distinct buyer types share a pair, these constraints force no trade. Trade can be implemented at conditional price $T_{sz}/Q_{sz,j}$ and no-trade transfer zero when $Q_{sz,j}>0$; otherwise $T_{sz}=0$. At other pairs an arbitrary expected transfer can be implemented by a constant transfer. Thus the linear reference restrictions faithfully encode realized IR. In particular there is no assumption that unconditional expected IR alone is sufficient.
+
+\begin{theorem}[Exact algebraic design]\label{thm:algebra}
+For algebraic finite primitives and a finite bit budget, feasibility of a robust guarantee $w$ is decidable. The supremum of feasible robust welfare is an algebraic number, and attainment is decidable. This does not assert a polynomial or practically scalable algorithm.
+\end{theorem}
+\begin{proof}
+Fix the message-set sizes by a finite disjunction over splits. A mechanism is a finite vector $(Q,T)$ of reals and a reference is a finite vector $(\sigma,\beta)$. By the preceding paragraph, ``$(\sigma,\beta)$ is an exact IR reference of $(Q,T)$'' is a finite disjunction, over support patterns, of polynomial equations and inequalities; ``$(x,y)$ is an exact ex-post equilibrium of $(Q,T)$'' is a conjunction of polynomial inequalities; and expected surplus is a polynomial in $(Q,x,y)$. Hence
+\[
+ \exists (Q,T,\sigma,\beta)\ \big[\text{IR reference}\big]\ \wedge\ \forall (x,y)\ \big[\text{equilibrium}\Rightarrow\text{surplus}\ge w\big]
+\]
+is a first-order formula over the real closed field, with the algebraic primitives as coefficients. By Tarski's theorem it is decidable for algebraic $w$, and quantifier elimination turns it into a quantifier-free formula in $w$; so the set $\mathcal F$ of feasible $w$ is a finite union of points and intervals with algebraic endpoints. The no-trade mechanism has an IR reference and only zero-surplus outcomes, so $0\in\mathcal F$; $\mathcal F$ is downward closed; and it is bounded above by first-best surplus, because the reference is itself an equilibrium and no outcome has surplus above first best. Hence $\mathcal F=(-\infty,W]$ or $(-\infty,W)$, where $W$ is the robust value, and $W$ is algebraic. Attainment is the first-order sentence ``some $w\in\mathcal F$ is an upper bound of $\mathcal F$'', which is decidable. (For a mechanism with an IR reference the set of equilibria is nonempty and compact and surplus is continuous, so the minimum in the definition of $W$ exists.) A fixed split is handled by dropping the disjunction over splits.
+\end{proof}
+For a fixed mechanism the accompanying exact evaluator (\texttt{code/equilibria.py}) implements the vertex enumeration. The design procedure of Theorem~\ref{thm:algebra} is a decision method by quantifier elimination; it is not implemented in the accompanying programs.
+
+\subsection{NP-hardness and a quantitative gap}
+The finite algorithm does not overcome worst-case complexity. A graph reduction can be carried out entirely with rational costs and values.
+
+\begin{theorem}[Hardness of robust first best]\label{thm:hard}
+Deciding whether robust first best is feasible is NP-complete in the finite general-cost domain of Theorem~\ref{thm:cover}, when all types and services are listed explicitly. Hardness holds with $a=3$ seller bits, $b=\lceil\log_2 m\rceil$ buyer bits, and also with the free total budget $K=3+\lceil\log_2 m\rceil$. Moreover robust welfare optimization has no fully polynomial approximation scheme unless P=NP, even with lotteries and mixed references.
+\end{theorem}
+\begin{proof}
+For any input graph $G$, form the join of $G$ with a triangle $K_3$, so its chromatic number is $\chi(G)+3$. Create one type per vertex of the joined graph. For each edge of the joined graph fix an orientation $(u,v)$ and create one column with cost 1 for $u$, 3 for $v$, and 2 for all other vertex types. Set values to 2. Add two columns of common cost 1 and 3 respectively for vertex types, and add two extreme types $L,H$ with every cost 1 and 3 respectively. The type patterns at threshold $p=v$ are ternary strings of forced one, forced zero, or wildcard. Two vertex types conflict exactly when adjacent: their patterns have opposite forced bits in precisely an edge column connecting them. The two extreme types conflict with each other and every vertex type because of the common columns. A set of pairwise compatible types has a common binary completion, since disagreements can arise only from opposite forced bits in some column. Therefore minimum cover size is the chromatic number of the conflict graph, namely $\chi(G)+5$. A cover of size at most eight exists iff $G$ is 3-colorable. Theorem~\ref{thm:cover} establishes the equivalence even with unrestricted mixed reporting and allocation lotteries. For membership in NP, Theorem~\ref{thm:cover} reduces the question to $b\ge\lceil\log_2 m\rceil$ and $\mathcal L_{\mathrm{FB}}\le 2^a$ (with a free split, $\mathcal L_{\mathrm{FB}}\le 2^{K-\lceil\log_2 m\rceil}$). A certificate assigns each type a compatible word and is checked in polynomial time; since $\mathcal L_{\mathrm{FB}}$ never exceeds the number of types, a budget with more seller messages than types is a yes instance.
+
+For the quantitative gap, let $N$ be the number of seller types and take all $Nm$ type pairs equiprobable. If the input is a NO instance and fewer than $\lceil\log_2 m\rceil$ buyer bits are used, then some index lacks a trade-capable report at any reference (IR makes such a report exclusive to its buyer); the $L$ type loses at least $1/(Nm)$. Otherwise the seller has at most eight messages. For any IR reference collapse each used seller report $s$ against $\beta_j$ as in Step 1 of the proof of Theorem~\ref{thm:cover}, and map it to the binary word $w(s)$ with $w(s)_j=1$ if and only if $Q_{sj}\ge1/2$. Since at most eight words cannot cover all types, some type has no compatible rounded word. Each of its reference messages disagrees with its forced bits in some coordinate. The disagreement cannot be at a cost-3 coordinate, because IR excludes that trade; so it is at a cost-1 coordinate $j$ with $Q_{sj}<1/2$, where the message loses more than $(v_j-c_{\theta j})/2=1/2$ of surplus relative to first best. No pair gains above first best, since reference trades are IR. Averaging yields loss at least
+\[
+ \gamma=\frac{1}{2Nm}
+\]
+relative to first best at the reference, hence also for the robust guarantee. YES instances achieve first best. Since first-best welfare is at most 1, a fully polynomial relative approximation scheme run with accuracy $\varepsilon=\gamma/3$, in time polynomial in the input size and in $1/\varepsilon=6Nm$, would distinguish YES and NO instances; an additive scheme at the same inverse-polynomial tolerance would also suffice.
+\end{proof}
+A robustness check eliminates exact social-surplus ties. Replace every cost 2 by $2-\delta$, with rational $0<\delta<\gamma/4$. On YES instances use the original cover at threshold $p_j=2-\delta$, which still covers all types and loses at most $\delta$ from first best through tie-at-price services. On NO instances the original strict disagreements at costs 1 and 3 remain, so the same gap $\gamma$ applies to all reference strategies. Thus inverse-polynomial additive approximation remains hard without exact zero-surplus costs, although the exact first-best feasibility reduction above uses ties.
+
+\section{Programs and numerical checks}\label{sec:programs}
+All quantitative computations use synthetic finite economies built from the primitives of this paper; no external data are used. The programs are in the folder \texttt{code} of the repository and write their outputs to the folders \texttt{results} and \texttt{figures}.
+\begin{itemize}
+\item \texttt{replicate.py} (i) evaluates the capacity $C$ and the inverse of $I$, writes Table~\ref{tab:frontier} and Figure~\ref{fig:frontier}, and evaluates the scalar inequality of Lemma~\ref{lem:scalar} on a grid; (ii) computes the counts of the two finite examples of Section~\ref{sec:binary} and the largest admissible $k$ of Theorem~\ref{thm:finite} at $K=q+1$ for five values of $m$; (iii) computes, in exact rational arithmetic, the deterministic optimum of Proposition~\ref{prop:lottery}, by evaluating (\ref{eq:detcover}) at one price vector in every sign class of prices in $(c_L,v]$ and every cover of at most four words that contains $000$ and $111$, and the lottery guarantee $1031/1000$ against truthful buyer reports (that buyers are truthful in every equilibrium is shown in the proof), and, by two floating-point linear programs, the challenge interval of Section~\ref{sec:mixedref}; (iv) evaluates the bounds (\ref{eq:mixlower}) and (\ref{eq:pureupper}) for Table~\ref{tab:sep}; and (v) builds the conflict graphs of small instances of the reduction of Theorem~\ref{thm:hard}, colors them exactly, checks that each coloring yields a codebook of that size, and writes the chromatic numbers and gaps.
+\item \texttt{equilibria.py} computes, in exact rational arithmetic, the minimum surplus over all independently mixed ex-post equilibria of a given small finite mechanism, by the support and vertex enumeration of Section~\ref{sec:computation}.
+\item \texttt{examples\_all\_equilibria.py} enumerates, in exact rational arithmetic and with the second enumerator \texttt{enumerate\_equilibria.py}, all independently mixed ex-post equilibria of the deterministic and the lottery mechanism of Proposition~\ref{prop:lottery} and of the example of Section~\ref{sec:mixedref} with and without challenges; it also evaluates (\ref{eq:detcover}) for that economy over every sign class of prices and every cover of at most four words. (The enumerator discards a support pattern only if a floating-point linear program with constraints relaxed by $10^{-9}$ is infeasible, and enumerates every remaining polytope exactly.)
+\item \texttt{finite\_examples\_check.py} checks the two finite examples of Section~\ref{sec:binary} in exact rational arithmetic: the stated seller strategies satisfy the stated incentive notion and outcome-wise IR, and the counts, bit numbers and welfare gains are as stated.
+\item \texttt{scalar\_lemma\_check.py} recomputes Table~\ref{tab:frontier} at 50 digits, compares the closed form of $C$ with the maximum of $I_p$, and checks the numerical constants of the proof of Lemma~\ref{lem:scalar} in interval arithmetic.
+\end{itemize}
+
+The grid calculation of \texttt{replicate.py} evaluates the scalar inequality of Lemma~\ref{lem:scalar} at 810,432 points with no negative slack beyond the tolerance $10^{-9}$, and numerical maximization of $I_p$ agrees with the closed form of $C$ within $2.3\times 10^{-12}$ at the tested points. In \texttt{scalar\_lemma\_check.py} the closed form agrees with the maximum of $I_p$ at its stationary point to within $10^{-50}$ at $d=k/1000$; the constants $(9/14)(1+1/(3\ln2))<1$ and $1/(e\ln2)-1/2<1/7$ are confirmed in interval arithmetic; the auxiliary estimate $C(c)\le I(L(c))$ holds, in interval arithmetic, on 4000 cells covering $\lambda\in[0.001,0.999]$; and the scalar inequality has no negative slack at $3.0\times10^8$ further grid points. These checks are supplementary; the inequalities are proved in Appendix~\ref{app:scalar}. The exact enumerations give: for Proposition~\ref{prop:lottery}, the maximum $19/20$ of (\ref{eq:detcover}), worst and best equilibrium surplus $19/20$ in the deterministic mechanism, and worst and best equilibrium surplus $1031/1000$ in the lottery mechanism; for the example of Section~\ref{sec:mixedref}, worst equilibrium surplus $157/150$ with challenges (best $167/150$) and $49/50=.98$ without (best $59/50$). The challenge interval computed by \texttt{replicate.py} is $[1/3,2/3]$. The entries of Table~\ref{tab:sep} and the two values $.487768$ and $.479486$ after it are read from \texttt{results/mixed\_separation.csv}. Small instances of the reduction behave as stated: an input triangle leads to 8 required words and is feasible, $K_4$ leads to 9 and is infeasible, a path to 7, and a five-cycle to 8. The evaluator is tested on a matching-pennies game (unique mixed equilibrium) and a coordination game (multiple equilibria). These are tests on small instances, not a scalable optimizer of mechanisms and not an empirical validation.
+
+\section{Limits}\label{sec:limits}
+\paragraph{Model.} All results concern one seller and one buyer who wants one privately known service of known value, with finitely many types and strictly positive costs. Every pair of types has positive probability; this is used wherever first best must hold at every pair of types or every pattern of cost bits must occur. The prior is a product in the binary economy and may be correlated in Section~\ref{sec:general}. No empirical data are used, and the numbers in the tables are for constructed economies.
+
+\paragraph{Incentives and individual rationality.} Ex-post regret is measured against each opponent type separately and before private coins and allocation lotteries are drawn; private coins are independent, and a public seed, if any, is drawn before reporting. Individual rationality is imposed outcome-wise on the reference only; unused message pairs, off-path outcomes and other equilibria need not satisfy it, and the mixed-reference constructions of Section~\ref{sec:mixedref} rely on off-path transfers that violate it. A universal veto, an incentive notion conditional on private coins, or Bayesian incentives change the results; the two finite examples after Theorem~\ref{thm:finite} show that zero rent or Bayesian incentives can give more welfare than Theorem~\ref{thm:finite}. The robust value is the worst surplus over the pointwise ex-post equilibria of a given mechanism; it is not robustness over type spaces or higher-order beliefs.
+
+\paragraph{Asymptotics and constructions.} Theorem~\ref{thm:frontier} is a limit as $q\to\infty$ at the budget $K=q+1$; for finite $q$ the bounds in its proof are not sharp, and only Theorem~\ref{thm:finite} is exact. The convergence in Theorem~\ref{thm:finite} is slow: at $K=q+1$, $k/(2q)$ is $0.35$ at $q=10$ and $0.4955$ at $q=1000$. The achievability proofs are probabilistic existence proofs; no explicit or efficiently computable codebook is given, and the programs evaluate the limiting formulas, not codebooks. The approximate counterpart after Theorem~\ref{thm:robust} concerns pure seller references only. The grid and interval computations of Section~\ref{sec:programs} do not replace the proofs.
+
+\paragraph{General costs and computation.} Formula (\ref{eq:detcover}) is restricted to pure reference reports. Proposition~\ref{prop:lottery} and the challenge example of Section~\ref{sec:mixedref} are single examples; the challenge example is not an optimality result over all pure references. The sufficiency constructions of Theorem~\ref{thm:cover} and Proposition~\ref{prop:lottery} use exactly the words of the cover (or the listed messages) as seller messages and exactly the service names as buyer messages; with an added buyer message that never trades, all buyers sending it and all sellers rejecting is an equilibrium with zero surplus. Theorem~\ref{thm:mixsep} is asymptotic, its pure-reference bound (\ref{eq:pureupper}) is conservative, and in Table~\ref{tab:sep} the free-split bound at $k=254$ does not separate. Theorem~\ref{thm:algebra} asserts decidability only; it gives no polynomial or practical algorithm, and the design procedure is not implemented. The exact evaluator is exponential and is meant for small instances. Theorem~\ref{thm:hard} is a worst-case statement for explicitly listed types and services; its exact first-best reduction uses cost ties, which the perturbation after it removes only for approximate optimization.
+
+\paragraph{Earlier work.} The exponential gap of Theorem~\ref{thm:exact} is the indexing example of Conitzer and Sandholm (2004); the channel capacity formula, the random covering exponent, the bound for random access codes and the entropy arguments are standard tools. The results do not contradict the revelation principle.
+
+\section{Conclusion}
+A resource-preserving version of revelation must specify what is preserved. Simultaneous compressed messages can lose almost all interactive surplus, and exact positive seller rents yield a sharp finite communication frontier. Relaxing pointwise incentives permits fractional certificates; the exact asymptotic coefficient requires a capacity bound evaluated across artificial priors because all seller types must satisfy incentives. Full implementation changes the binary case from a graded selected-equilibrium frontier to an all-or-nothing guarantee. General environments allow lottery gains, and mixed reference strategies can strictly expand robust value when off-path incentive instruments are allowed.
+
+The computational results qualify this picture: optimization over arbitrary finite mechanisms is possible in the sense of exact algebraic decidability, but a general efficient method is not expected unless P=NP. Specialized tractable subclasses, parameterized algorithms, better finite-$q$ bounds, explicit efficient codebook construction, universal-IR restrictions, and robust approximate implementation with independently mixed references remain open directions. The present results do not give a polynomial-time optimizer for arbitrary finite mechanisms and do not overturn the classical revelation principle.
+
+\section{How this work was carried out}\label{sec:ai}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Astra~6.2 (OpenAI) and Claude Fable~5.2 (Anthropic), under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} \emph{Proved in the text:} Theorems~\ref{thm:exact}, \ref{thm:finite} and~\ref{thm:frontier}, the bound (\ref{eq:cert}) and the bound for near-efficiency before it, Lemma~\ref{lem:pool}, Theorem~\ref{thm:robust} and the approximate counterpart after it, Lemma~\ref{lem:scalar}, Theorems~\ref{thm:cover}, \ref{thm:mixsep}, \ref{thm:algebra} and~\ref{thm:hard}, and the characterizations of robust optimization with pure references in Section~\ref{sec:general}. \emph{Proved and checked by exact computation:} the two finite examples after Theorem~\ref{thm:finite}; Proposition~\ref{prop:lottery}, whose deterministic optimum is also found by evaluating (\ref{eq:detcover}) over every sign class of prices and every cover of at most four words, and whose two guarantees agree with exact enumerations of all equilibria of the two mechanisms; and the example of Section~\ref{sec:mixedref}, whose interval $[1/3,2/3]$ and worst surplus $157/150$ (and $.98$ without challenges) agree with an exact enumeration of all equilibria. \emph{Computed:} the small instances of the reduction of Theorem~\ref{thm:hard} (exact coloring); the values of Table~\ref{tab:frontier} and Figure~\ref{fig:frontier} (closed-form coefficients evaluated in floating point, and again at 50 digits) and the values of Table~\ref{tab:sep} (the bounds (\ref{eq:mixlower}) and (\ref{eq:pureupper}) evaluated). The enumerations of all equilibria use floating-point linear programs only to discard support patterns, with constraints relaxed by $10^{-9}$, and exact arithmetic for every value reported. \emph{Taken from the literature:} Fano's inequality, the data processing inequality, Chernoff's and Hoeffding's bounds, entropy bounds for binomial coefficients, the NP-completeness of 3-colorability, and the decidability of the first-order theory of the reals.
+
+\textbf{Limits:} They are listed in Section~\ref{sec:limits}. In short: the model is a bilateral service market with finite types and full support; incentives are ex-post and pointwise, and individual rationality holds on the reference only; the frontier of Theorem~\ref{thm:frontier} is asymptotic and its constructions are probabilistic; the algebraic design procedure is a decidability result, not a practical algorithm; the exponential gap of Theorem~\ref{thm:exact} is the indexing example of Conitzer and Sandholm (2004).
+
+{\sloppy\textbf{Programs and saved outputs:} The programs and their saved outputs are at \url{https://github.com/tatashbar/limits-of-revelation-communication-implementation}. Section~\ref{sec:programs} lists them by statement, and the file \texttt{code/README.md} gives the command and the run time of each.\par}
+
+\appendix
+\section{Scalar inequality underlying the mixed frontier}\label{app:scalar}
+This appendix proves the scalar inequality used in the mixed-report upper bound of Theorem~\ref{thm:frontier}. Throughout $0<\lambda<1$, $c=1-\lambda$, $R=C(c)$, $s=I^{-1}(R)$, $A=1/I'(s)$ and $D=s/R-A$. Since $I$ is strictly convex with $I(0)=0$, $sI'(s)>I(s)$, that is, $D>0$.
+
+\begin{lemma}\label{lem:scalar}
+For all $r\ge0$ and $d\in[0,1]$,
+\[
+ \min(1,r)d\le A I(d)+D C((1-\lambda/r)_+),
+\]
+where the capacity argument is zero for $r=0$.
+\end{lemma}
+\begin{proof}
+First establish the auxiliary estimate $\lambda I'(s)\le1/2$. This is equivalent to $C(c)\le I(L(c))$, where
+\[
+ L(c)=1-(2^{1/(1-c)}-1)^{-1}.
+\]
+
+\emph{Auxiliary estimate, $\lambda\le1/3$.} Put $z=(2^{1/\lambda}-1)^{-1}$. Direct expansion gives
+\[
+ 1-I(1-z)=\tfrac12\log_2(1+z)+\frac{z}{2\lambda}
+ \le \frac{z}{2}(1/\ln2+1/\lambda).
+\]
+Since $z/\lambda^2$ is increasing on $(0,1/3]$ (differentiate; $\ln2(1+z)>2\lambda$) and at $1/3$ equals $9/7$, the right side divided by $\lambda$ is at most
+\[
+ \frac{9}{14}\left(1+\frac{1}{3\ln2}\right)<1.
+\]
+So $I(L(c))\ge 1-\lambda=c\ge C(c)$, the last inequality because the one-sided channel is a garbling of a binary erasure channel revealing the input with probability $c$.
+
+\emph{Auxiliary estimate, $\lambda\ge1/3$.} Here $c\le2/3$. Write $u=1-c$. Differentiating, $L'(c)=(\ln2/u^2)z(1+z)$, with logarithmic derivative $(2u-\ln2(1+2z))/u^2<0$ by $\coth x>1/x$ for $x>0$. Hence $L$ is concave. Its endpoints $L(0)=0$, $L(2/3)=6/7$ imply $L(c)\ge9c/7$. As $L(c)\ge9c/7\ge c$ and $I'\ge1/2$,
+\[
+ I(L(c))-I(c)\ge c/7.
+\]
+For each $x>0$, the capacity maximizing $p_*$ is at most $1/2$: the derivative of $I_p(x)$ in $p$ at $1/2$ has sign of $(1-u)\ln(1+u)+u\ln u\le0$ with $u=1-x$, by concavity of the logarithm: Jensen's inequality with weights $1-u$ and $u$ gives $(1-u)\ln(1+u)+u\ln u\le\ln\{(1-u)(1+u)+u^2\}=0$. Since $I_p(x)$ is concave in $p$, its maximizer is at most $1/2$. For $p\le1/2$,
+\[
+ I_p''(x)=\frac{p(1-p)}{\ln 2\,(1-px)(1-x)}\le I''(x),
+ \quad I'_p(0)=-p\log_2 p\le 1/(e\ln2).
+\]
+Integrating the derivative difference at the fixed maximizing $p$ gives
+$C(c)-I(c)\le(1/(e\ln2)-1/2)c<c/7$. This proves the auxiliary estimate.
+
+Now let $I^*(y)=\max_{0\le d\le1}\{yd-I(d)\}$.
+
+\emph{Case $r\le\lambda$.} Here $I(d)\ge d/2$ and $A/2\ge\lambda$, so the desired bound holds.
+
+\emph{Case $r\ge1$.} Here $C((1-\lambda/r)_+)\ge C(c)=R$ and the tangent inequality for $I$ at $s$ gives
+\[
+ d\le A I(d)+s-AI(s)=A I(d)+DR.
+\]
+
+\emph{Case $\lambda\le r\le1$.} Fix $p_*$ maximizing $I_{p_*}(c)$ and define
+\[
+ \Phi(r)=D I_{p_*}(1-\lambda/r)-A I^*(r/A).
+\]
+The first term is concave in $r$: writing $x=1-\lambda/r$, its second derivative has the sign of
+$(1-x)I_{p_*}''(x)-2I_{p_*}'(x)$.
+Since
+\[
+ (1-x)I_{p_*}''(x)\le p_*/\ln2
+ <2I_{p_*}'(0)\le 2 I_{p_*}'(x)
+\]
+for $0<p_*\le1/2$, this sign is negative. The second term is concave as the negative of a convex conjugate. At $r=\lambda$, $I^*(\lambda/A)=0$ because $I(d)\ge d/2\ge(\lambda/A)d$. Thus $\Phi(\lambda)=0$. At $r=1$, $I^*(1/A)=s/A-R$, so $\Phi(1)=DR-s+AR=0$. Concavity gives $\Phi(r)\ge0$. Since $C(1-\lambda/r)\ge I_{p_*}(1-\lambda/r)$, the definition of the conjugate gives
+$r d-A I(d)\le D C(1-\lambda/r)$, as required.
+\end{proof}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{antv} Ambainis, A., Nayak, A., Ta-Shma, A., and Vazirani, U. (2002).
+Dense quantum coding and quantum finite automata.
+\emph{Journal of the ACM}, 49(4), 496--511.
+\href{https://doi.org/10.1145/581771.581773}{doi:10.1145/581771.581773}.
+
+\bibitem{balseiro} Balseiro, S. R., Besbes, O., and Castro, F. (2024).
+Mechanism design under approximate incentive compatibility.
+\emph{Operations Research}, 72(1), 355--372.
+\href{https://doi.org/10.1287/opre.2022.2359}{doi:10.1287/opre.2022.2359}.
+
+\bibitem{basu} Basu, S., Pollack, R., and Roy, M.-F. (2006).
+\emph{Algorithms in Real Algebraic Geometry}, 2nd ed.
+Algorithms and Computation in Mathematics 10. Springer.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+
+\bibitem{bm08} Bergemann, D., and Morris, S. (2008).
+Ex post implementation. \emph{Games and Economic Behavior}, 63(2), 527--566.
+\href{https://doi.org/10.1016/j.geb.2006.10.006}{doi:10.1016/j.geb.2006.10.006}.
+
+\bibitem{bm11} Bergemann, D., and Morris, S. (2011).
+Robust implementation in general mechanisms.
+\emph{Games and Economic Behavior}, 71(2), 261--281.
+\href{https://doi.org/10.1016/j.geb.2010.05.001}{doi:10.1016/j.geb.2010.05.001}.
+
+\bibitem{bns} Blumrosen, L., Nisan, N., and Segal, I. (2007).
+Auctions with severely bounded communication.
+\emph{Journal of Artificial Intelligence Research}, 28, 233--266.
+\href{https://doi.org/10.1613/jair.2081}{doi:10.1613/jair.2081}.
+
+\bibitem{cs02} Conitzer, V., and Sandholm, T. (2002).
+Complexity of mechanism design.
+In \emph{Proceedings of the 18th Conference on Uncertainty in Artificial Intelligence (UAI)}, 103--110.
+\href{https://arxiv.org/abs/cs/0205075}{arXiv:cs/0205075}.
+
+\bibitem{cs} Conitzer, V., and Sandholm, T. (2004).
+Computational criticisms of the revelation principle.
+In \emph{Proceedings of the 5th ACM Conference on Electronic Commerce}, 262--263.
+\href{https://doi.org/10.1145/988772.988824}{doi:10.1145/988772.988824}.
+Full version: \url{https://www.cs.cmu.edu/~sandholm/computational_criticisms.pdf}.
+
+\bibitem{cek} Cooper, J. N., Ellis, R. B., and Kahng, A. B. (2002).
+Asymmetric binary covering codes.
+\emph{Journal of Combinatorial Theory, Series A}, 100(2), 232--249.
+\href{https://doi.org/10.1006/jcta.2002.3290}{doi:10.1006/jcta.2002.3290}.
+
+\bibitem{ct} Cover, T. M., and Thomas, J. A. (2006).
+\emph{Elements of Information Theory}, 2nd ed. Wiley.
+\href{https://doi.org/10.1002/047174882X}{doi:10.1002/047174882X}.
+
+\bibitem{dno} Dobzinski, S., Nisan, N., and Oren, S. (2019).
+Economic efficiency requires interaction.
+\emph{Games and Economic Behavior}, 118, 589--608.
+\href{https://doi.org/10.1016/j.geb.2018.02.010}{doi:10.1016/j.geb.2018.02.010}.
+
+\bibitem{dr} Dobzinski, S., and Ron, S. (2021).
+The communication complexity of payment computation.
+In \emph{Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC)}, 933--946.
+\href{https://doi.org/10.1145/3406325.3451083}{doi:10.1145/3406325.3451083}.
+
+\bibitem{fs} Fadel, R., and Segal, I. (2009).
+The communication cost of selfishness.
+\emph{Journal of Economic Theory}, 144(5), 1895--1920.
+\href{https://doi.org/10.1016/j.jet.2007.09.015}{doi:10.1016/j.jet.2007.09.015}.
+
+\bibitem{gjs} Garey, M. R., Johnson, D. S., and Stockmeyer, L. (1976).
+Some simplified NP-complete graph problems.
+\emph{Theoretical Computer Science}, 1(3), 237--267.
+\href{https://doi.org/10.1016/0304-3975(76)90059-1}{doi:10.1016/0304-3975(76)90059-1}.
+
+\bibitem{golomb} Golomb, S. W. (1980).
+The limiting behavior of the Z-channel.
+\emph{IEEE Transactions on Information Theory}, 26(3), 372.
+\href{https://doi.org/10.1109/TIT.1980.1056175}{doi:10.1109/TIT.1980.1056175}.
+
+\bibitem{hr} Hagerty, K. M., and Rogerson, W. P. (1987).
+Robust trading mechanisms. \emph{Journal of Economic Theory}, 42(1), 94--107.
+\href{https://doi.org/10.1016/0022-0531(87)90104-9}{doi:10.1016/0022-0531(87)90104-9}.
+
+\bibitem{iakovlev} Iakovlev, A. (2026).
+Adversarial elicitation. Working paper.
+\href{https://arxiv.org/abs/2602.13645}{arXiv:2602.13645}.
+
+\bibitem{krn} Kremer, I., Nisan, N., and Ron, D. (1999).
+On randomized one-round communication complexity.
+\emph{Computational Complexity}, 8(1), 21--49.
+\href{https://doi.org/10.1007/s000370050018}{doi:10.1007/s000370050018}.
+
+\bibitem{kn} Kushilevitz, E., and Nisan, N. (1997).
+\emph{Communication Complexity}. Cambridge University Press.
+\href{https://doi.org/10.1017/CBO9780511574948}{doi:10.1017/CBO9780511574948}.
+
+\bibitem{mr} Mezzetti, C., and Renou, L. (2012).
+Implementation in mixed Nash equilibrium.
+\emph{Journal of Economic Theory}, 147(6), 2357--2375.
+\href{https://doi.org/10.1016/j.jet.2012.09.004}{doi:10.1016/j.jet.2012.09.004}.
+
+\bibitem{mt} Mookherjee, D., and Tsumagari, M. (2014).
+Mechanism design with communication constraints.
+\emph{Journal of Political Economy}, 122(5), 1094--1129.
+\href{https://doi.org/10.1086/676931}{doi:10.1086/676931}.
+
+\bibitem{myerson} Myerson, R. B. (1979).
+Incentive compatibility and the bargaining problem.
+\emph{Econometrica}, 47(1), 61--73.
+\href{https://doi.org/10.2307/1912346}{doi:10.2307/1912346}.
+
+\bibitem{ms} Myerson, R. B., and Satterthwaite, M. A. (1983).
+Efficient mechanisms for bilateral trading.
+\emph{Journal of Economic Theory}, 29(2), 265--281.
+\href{https://doi.org/10.1016/0022-0531(83)90048-0}{doi:10.1016/0022-0531(83)90048-0}.
+
+\bibitem{nisan} Nisan, N. (2007).
+Introduction to mechanism design (for computer scientists).
+In N. Nisan, T. Roughgarden, \'E. Tardos, and V. V. Vazirani (eds.),
+\emph{Algorithmic Game Theory}, Cambridge University Press, 209--242.
+\href{https://doi.org/10.1017/CBO9780511800481.011}{doi:10.1017/CBO9780511800481.011}.
+
+\bibitem{ns} Nisan, N., and Segal, I. (2006).
+The communication requirements of efficient allocations and supporting prices.
+\emph{Journal of Economic Theory}, 129(1), 192--224.
+\href{https://doi.org/10.1016/j.jet.2004.10.007}{doi:10.1016/j.jet.2004.10.007}.
+
+\bibitem{op} Oll\'ar, M., and Penta, A. (2017).
+Full implementation and belief restrictions.
+\emph{American Economic Review}, 107(8), 2243--2277.
+\href{https://doi.org/10.1257/aer.20151462}{doi:10.1257/aer.20151462}.
+
+\bibitem{pu} Paull, M. C., and Unger, S. H. (1959).
+Minimizing the number of states in incompletely specified sequential switching functions.
+\emph{IRE Transactions on Electronic Computers}, EC-8(3), 356--367.
+\href{https://doi.org/10.1109/TEC.1959.5222697}{doi:10.1109/TEC.1959.5222697}.
+
+\bibitem{pfleeger} Pfleeger, C. P. (1973).
+State reduction in incompletely specified finite-state machines.
+\emph{IEEE Transactions on Computers}, C-22(12), 1099--1102.
+\href{https://doi.org/10.1109/T-C.1973.223655}{doi:10.1109/T-C.1973.223655}.
+
+\bibitem{renegar} Renegar, J. (1992).
+On the computational complexity and geometry of the first-order theory of the reals.
+Part III: Quantifier elimination.
+\emph{Journal of Symbolic Computation}, 13(3), 329--352.
+\href{https://doi.org/10.1016/S0747-7171(10)80005-7}{doi:10.1016/S0747-7171(10)80005-7}.
+
+\bibitem{rstwz} Rubinstein, A., Saxena, R. R., Thomas, C., Weinberg, S. M., and Zhao, J. (2021).
+Exponential communication separations between notions of selfishness.
+In \emph{Proceedings of the 53rd Annual ACM Symposium on Theory of Computing (STOC)}, 947--960.
+\href{https://doi.org/10.1145/3406325.3451127}{doi:10.1145/3406325.3451127}.
+
+\bibitem{segal10} Segal, I. (2010).
+Nash implementation with little communication.
+\emph{Theoretical Economics}, 5(1), 51--71.
+\href{https://doi.org/10.3982/TE576}{doi:10.3982/TE576}.
+
+\bibitem{tarski} Tarski, A. (1951).
+\emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed.
+University of California Press.
+\href{https://doi.org/10.1525/9780520348097}{doi:10.1525/9780520348097}.
+
+\bibitem{vz} Van Zandt, T. (2007).
+Communication complexity and mechanism design.
+\emph{Journal of the European Economic Association}, 5(2--3), 543--553.
+\href{https://doi.org/10.1162/jeea.2007.5.2-3.543}{doi:10.1162/jeea.2007.5.2-3.543}.
+
+\end{thebibliography}
+\end{document}
