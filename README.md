@@ -2,6 +2,9 @@
 
 Tohid Atashbar. Version 1.0, 15 December 2026. Not yet peer reviewed.
 
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25258722 (all versions). Version 1.0:
+https://doi.org/10.5281/zenodo.25258723
+
 ## What this is
 
 A paper (`paper/limits_of_revelation.pdf`, with its LaTeX source), the programs behind its tables, its figure and
